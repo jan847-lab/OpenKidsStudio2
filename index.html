@@ -20,8 +20,8 @@ h1{font-size:clamp(25px,3vw,38px);margin:0;color:#244577;letter-spacing:-1px}.su
 .topright{display:flex;gap:8px}.round{border:0;border-radius:50%;width:42px;height:42px;background:#fff;box-shadow:0 3px 8px #46688a33;font-size:20px;color:#355078}
 .instruments{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;margin:0 8px 18px}
 .instrument{border:2px solid #fff;background:#ffffffb8;border-radius:20px;padding:10px 5px 9px;min-height:102px;box-shadow:0 4px 9px #5b86a633;cursor:pointer;color:var(--ink);font:inherit;font-weight:800;transition:.15s}
-.instrument .emoji{font-size:35px;display:block;margin-bottom:4px}.instrument.active{background:#fff7c8;border:3px solid #ffd33e;transform:translateY(-3px);box-shadow:0 6px 15px #e6b83b55}
-.mic-panel{display:none;margin:12px 5px 0;padding:16px;background:#fffaf0e8;border:2px solid #fff;border-radius:22px;box-shadow:0 4px 12px #795e3920}.mic-panel.visible{display:block}.mic-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mic-head strong{font-size:18px}.mic-help{font-size:13px;color:#65748e;margin:8px 0 12px}.mic-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mic-actions input{font:inherit;border:2px solid #e1e7ef;border-radius:12px;padding:10px 12px;min-width:170px;max-width:100%}.mic-actions button{border:0;border-radius:13px;padding:10px 14px;background:#edf2f8;color:#354b70;font:inherit;font-weight:800;cursor:pointer}.mic-actions button.primary{background:#ff655c;color:white}.mic-actions button:disabled{opacity:.45;cursor:default}.mic-selected{font-weight:800;color:#365078}.mic-state{font-size:12px;color:#697891;margin-top:9px;min-height:18px}.pad.editing{outline:5px solid #fff;box-shadow:0 0 0 8px #365078, inset 0 5px 0 #ffffff66}.pad.has-sample:after{content:"●";position:absolute;right:13px;top:10px;background:#fff;color:#365078;border-radius:50%;width:21px;height:21px;font-size:12px;text-shadow:none;display:grid;place-items:center}.playzone{background:linear-gradient(180deg,#ffffff66,#ffffff22);border-radius:26px;padding:15px 18px 18px;margin:0 5px}
+.instrument .emoji{font-size:35px;display:block;margin-bottom:4px}.instrument .pictogram svg{width:42px;height:38px;display:block;margin:0 auto}.instrument.active{background:#fff7c8;border:3px solid #ffd33e;transform:translateY(-3px);box-shadow:0 6px 15px #e6b83b55}
+.mic-panel{display:none;margin:12px 5px 0;padding:16px;background:#fffaf0e8;border:2px solid #fff;border-radius:22px;box-shadow:0 4px 12px #795e3920}.mic-panel.visible{display:block}.mic-body[hidden]{display:none}.mic-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mic-head strong{font-size:18px}.mic-help{font-size:13px;color:#65748e;margin:8px 0 12px}.mic-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mic-actions input{font:inherit;border:2px solid #e1e7ef;border-radius:12px;padding:10px 12px;min-width:170px;max-width:100%}.mic-actions button{border:0;border-radius:13px;padding:10px 14px;background:#edf2f8;color:#354b70;font:inherit;font-weight:800;cursor:pointer}.mic-actions button.primary{background:#ff655c;color:white}.mic-actions button:disabled{opacity:.45;cursor:default}.mic-selected{font-weight:800;color:#365078}.mic-state{font-size:12px;color:#697891;margin-top:9px;min-height:18px}.pad.editing{outline:5px solid #fff;box-shadow:0 0 0 8px #365078, inset 0 5px 0 #ffffff66}.pad.has-sample:after{content:"●";position:absolute;right:13px;top:10px;background:#fff;color:#365078;border-radius:50%;width:21px;height:21px;font-size:12px;text-shadow:none;display:grid;place-items:center}.playzone{background:linear-gradient(180deg,#ffffff66,#ffffff22);border-radius:26px;padding:15px 18px 18px;margin:0 5px}
 .padrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.padrow.drums{grid-template-columns:repeat(5,minmax(0,1fr))}
 .pad{height:clamp(150px,22vw,230px);border:0;border-radius:28px;color:white;font:inherit;font-weight:900;box-shadow:inset 0 5px 0 #ffffff66,inset 0 -8px 0 #00000017,0 9px 0 #00000019,0 13px 18px #3c668033;cursor:pointer;position:relative;transition:transform .08s,filter .08s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-shadow:0 2px 3px #0002}
 .pad:active,.pad.hit{transform:translateY(7px) scale(.985);filter:brightness(1.12);box-shadow:inset 0 5px 0 #ffffff66,inset 0 -3px 0 #00000017,0 2px 0 #00000019}
@@ -162,7 +162,7 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
  <div class="settings-head"><strong>⚙ Einstellungen</strong><button class="mini" id="closeSettings">Schließen ✕</button></div>
  <div class="settings-grid">
   <div class="setting-card">
-   <strong>🌍 Langue / Sprache</strong>
+   <strong>🌍 Sprache</strong>
    <label class="setting-line" for="languageSelect">Langue
     <select id="languageSelect" aria-label="Langue"><option value="fr" selected>Français</option><option value="de">Deutsch</option></select>
    </label>
@@ -215,24 +215,26 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
 <section class="instruments" id="instruments">
 <button class="instrument active" data-inst="Klavier"><span class="emoji">🎹</span>Klavier</button>
 <button class="instrument" data-inst="Gitarre"><span class="emoji">🎸</span>Gitarre</button>
-<button class="instrument" data-inst="Xylophon" hidden><span class="emoji">🪇</span>Xylophon</button>
+<button class="instrument" data-inst="Xylophon" hidden><span class="emoji pictogram" aria-hidden="true"><svg viewBox="0 0 48 40"><rect x="3" y="7" width="42" height="5" rx="2"/><rect x="7" y="15" width="34" height="5" rx="2"/><rect x="11" y="23" width="26" height="5" rx="2"/><rect x="15" y="31" width="18" height="5" rx="2"/><path d="M9 2L38 35" stroke="#80532b" stroke-width="3" stroke-linecap="round"/></svg></span>Xylophon</button>
 <button class="instrument" data-inst="Animaux"><span class="emoji">🐾</span>Animaux</button>
 <button class="instrument" data-inst="Schlagzeug"><span class="emoji">🥁</span>Schlagzeug</button>
 <button class="instrument" data-inst="Trompete"><span class="emoji">🎺</span>Trompete</button>
-<button class="instrument" data-inst="Blockflöte"><span class="emoji">🪈</span>Blockflöte</button>
+<button class="instrument" data-inst="Blockflöte"><span class="emoji pictogram" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M10 5L38 33" stroke="#2b936d" stroke-width="9" stroke-linecap="round"/><path d="M14 9L34 29" stroke="#d5ffe8" stroke-width="2"/><circle cx="19" cy="15" r="2" fill="#245f4b"/><circle cx="25" cy="21" r="2" fill="#245f4b"/><circle cx="31" cy="27" r="2" fill="#245f4b"/></svg></span>Blockflöte</button>
 <button class="instrument" data-inst="Stimme"><span class="emoji">🎤</span>Eigener Klang</button>
 <button class="instrument" data-inst="Bass" hidden><span class="emoji">🎸</span>Bass</button>
 <button class="instrument" data-inst="Geige" hidden><span class="emoji">🎻</span>Geige</button>
-<button class="instrument" data-inst="Cello" hidden><span class="emoji">𝄢</span>Cello</button>
+<button class="instrument" data-inst="Cello" hidden><span class="emoji pictogram" aria-hidden="true"><svg viewBox="0 0 48 40"><path d="M24 3V37" stroke="#80532b" stroke-width="3"/><path d="M24 7C12 3 8 12 16 19C8 27 13 36 24 32C35 36 40 27 32 19C40 12 36 3 24 7Z" fill="#c77a32" stroke="#75451f" stroke-width="2"/><path d="M24 7V33" stroke="#f7d49a" stroke-width="1.5"/></svg></span>Cello</button>
 <button class="instrument" data-inst="Synthesizer" hidden><span class="emoji">🎛️</span>Synthesizer</button>
 </section>
 <section class="playzone"><div class="padrow" id="pads"></div></section>
 <section class="mic-panel" id="micPanel">
- <div class="mic-head"><strong>🎤 Meine eigenen Klänge</strong><div class="mic-actions"><button id="playMode" class="primary">▶ Spielen</button><button id="editMode">✎ Bearbeiten</button></div></div>
+ <div class="mic-head"><strong>🎤 Meine eigenen Klänge</strong><div class="mic-actions"><button id="playMode" class="primary">▶ Spielen</button><button id="editMode">✎ Bearbeiten</button><button id="micCollapse" aria-expanded="true">Einklappen　⌃</button></div></div>
+ <div class="mic-body" id="micBody">
  <div class="mic-help">Wähle „Bearbeiten“, tippe auf eine farbige Taste und nimm ein Geräusch auf. Du kannst es anhören und ihm einen Namen geben – der Name ist freiwillig.</div>
  <div class="mic-actions"><span class="mic-selected" id="micSelected">Noch keine Taste ausgewählt</span></div>
  <div class="mic-actions" style="margin-top:10px"><button id="micRecord" class="primary" disabled>● Aufnahme starten</button><button id="micStop" disabled>■ Aufnahme beenden</button><button id="micPreview" disabled>▶ Anhören</button><button id="micSave" disabled>✓ Übernehmen</button><button id="micAgain" disabled>↻ Neu aufnehmen</button><input id="micLabel" maxlength="20" placeholder="Name (optional)" aria-label="Name des eigenen Klangs"><button id="micDelete" disabled>🗑 Klang löschen</button></div>
  <div class="mic-state" id="micState" aria-live="polite">Zum Starten wird beim ersten Aufnehmen nach Mikrofonzugriff gefragt.</div>
+ </div>
 </section>
 <section class="controls">
 <button class="control record" id="record">● Aufnehmen</button><button class="control" id="play">▶ Abspielen</button><button class="control" id="stop">■ Stopp</button>
@@ -369,27 +371,25 @@ function startTransport({loop=false,onFinish=null,allowEmpty=false}={}){
 }
 function stopMicBackingPlayback(){
  if(micBackingTimer){clearInterval(micBackingTimer);micBackingTimer=null}
- stopTransport(true);
 }
 function startMicBackingPlayback(){
- if(micBackingTimer){clearInterval(micBackingTimer);micBackingTimer=null}
- return startTransport({loop:true});
+ // Mikrofonaufnahme bleibt absichtlich ohne Begleitung: vorhandene Spuren
+ // dürfen nicht gleichzeitig abgespielt werden.
+ return false;
 }
 async function beginMicRecording(){
  if(ownMode!=='edit'||selectedOwnPad===null)return;
  try{
   if(!window.isSecureContext){throw new Error('Mikrofon benötigt eine sichere Verbindung (HTTPS). Öffne die Musik-App über eine HTTPS-Adresse.');}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){throw new Error('Dieser Browser stellt die Mikrofonaufnahme nicht bereit. Bitte die aktuelle Version von Chrome verwenden.');}
-  if(events.length){showTimeline(true);renderTracks()}
+  // Vorhandene Musikspuren bleiben während der Mikrofonaufnahme stumm.
+  stopTransport(true);
   // Wichtig für Android Chrome: Die Mikrofonanfrage wird direkt beim Tippen
   // ausgelöst, noch bevor Audio-Samples asynchron geladen werden.
   const micRequest=navigator.mediaDevices.getUserMedia({audio:true});
   micStream=await micRequest;
-  const playbackContext=audio();
-  await playbackContext.resume();
-  const instruments=[...new Set(events.map(e=>e.inst))];
-  await Promise.all(instruments.map(inst=>inst==='Schlagzeug'?Promise.all(drumNames.map(loadDrumSample).map(p=>p.catch(()=>null))):loadInstrument(inst).catch(()=>null)));
-  await playbackContext.resume();
+  // Keine Instrumente vorladen und keine vorhandenen Spuren abspielen.
+  // So wird ausschließlich das Mikrofonsignal aufgenommen.
   micChunks=[];pendingBlob=null;
   if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -397,8 +397,7 @@ async function beginMicRecording(){
   mediaRecorder.ondataavailable=e=>{if(e.data.size)micChunks.push(e.data)};
   mediaRecorder.onstop=()=>{const recordedType=mediaRecorder?.mimeType||'audio/webm';stopMicBackingPlayback();pendingBlob=new Blob(micChunks,{type:recordedType});pendingUrl=URL.createObjectURL(pendingBlob);micStream?.getTracks().forEach(t=>t.stop());micStream=null;mediaRecorder=null;$('micState').textContent='Aufnahme fertig! Hör sie Dir an oder nimm sie neu auf.';updateMicControls()};
   mediaRecorder.start();
-  const hasBacking=startMicBackingPlayback();
-  $('micState').textContent=hasBacking?'🔴 Aufnahme läuft – Du hörst die vorhandenen Spuren als Begleitung (max. 5 Sekunden).':'🔴 Aufnahme läuft – noch keine Begleitspuren vorhanden (max. 5 Sekunden).';
+  $('micState').textContent='🔴 Aufnahme läuft – ohne Begleitung (max. 5 Sekunden).';
   updateMicControls();micStopTimer=setTimeout(()=>endMicRecording(),5000);
  }catch(e){
   stopMicBackingPlayback();
@@ -629,6 +628,7 @@ function renderTracks(){
 }
 function alter(delta){if(selected===null||!events[selected])return;events[selected].i=Math.max(0,Math.min(noteSets[events[selected].inst][0].length-1,events[selected].i+delta));renderTracks()}
 $('up').addEventListener('click',()=>alter(1));$('down').addEventListener('click',()=>alter(-1));$('delete').addEventListener('click',()=>{if(selected!==null){events.splice(selected,1);selected=null;renderTracks()}});$('clear').addEventListener('click',()=>{events=[];selected=null;renderTracks();$('status').textContent='Spur geleert'});
+$('micCollapse').addEventListener('click',()=>{const body=$('micBody'),collapsed=!body.hidden;body.hidden=collapsed;$('micCollapse').textContent=collapsed?'Ausklappen　⌄':'Einklappen　⌃';$('micCollapse').setAttribute('aria-expanded',String(!collapsed));});
 $('playMode').addEventListener('click',()=>{setOwnMode('play');$('micState').textContent='Spiele Deine gespeicherten Klänge über die sieben farbigen Tasten.'});
 $('editMode').addEventListener('click',()=>{setOwnMode('edit');$('micState').textContent='Wähle oben eine Taste aus, die Du bespielen möchtest.'});
 $('micRecord').addEventListener('click',beginMicRecording);$('micStop').addEventListener('click',endMicRecording);$('micPreview').addEventListener('click',previewPending);$('micSave').addEventListener('click',acceptPending);$('micAgain').addEventListener('click',()=>{pendingBlob=null;if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}$('micState').textContent='Bereit für eine neue Aufnahme.';updateMicControls()});$('micLabel').addEventListener('change',async()=>{if(ownSounds.has(selectedOwnPad)){const item=ownSounds.get(selectedOwnPad);await saveOwnSound(selectedOwnPad,item.blob,$('micLabel').value);refreshPads();updateMicControls()}});$('micDelete').addEventListener('click',async()=>{if(selectedOwnPad!==null){await deleteOwnSound(selectedOwnPad);refreshPads();$('micState').textContent='Klang gelöscht.';updateMicControls()}});
@@ -643,7 +643,7 @@ const translations={
 'Aussehen':'Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Pastell':'Pastel','Kräftig':'Vives','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit',
 'Instrumente':'Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.',
 'Sägezahn – kräftig':'Dent de scie – puissant','Rechteck – Retro':'Carré – rétro','Calliope – verspielt':'Calliope – ludique','Charang – rockig':'Charang – rock','Warm Pad – weich':'Nappe chaude – douce','Poly-Synth – breit':'Poly-synthé – ample','Sci-Fi – futuristisch':'Sci-fi – futuriste',
-'🎛️ Synthesizer-Klang':'🎛️ Son du synthétiseur','Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.':'Tu peux changer le son ici, sans encombrer l’espace de jeu.',
+'🎵 Song exportieren':'🎵 Exporter la chanson','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.','Dateiformat':'Format de fichier','⬇ Song exportieren':'⬇ Exporter la chanson','🎨 Aussehen':'🎨 Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Kräftig':'Vif','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit','🎹 Instrumente':'🎹 Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.','🌍 Langue / Sprache':'🌍 Langue','Langue':'Langue','Einklappen　⌃':'Réduire　⌃','Einklappen　⌄':'Réduire　⌄','Ausklappen　⌄':'Développer　⌄','🎛️ Synthesizer-Klang':'🎛️ Son du synthétiseur','Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.':'Tu peux changer le son ici, sans encombrer l’espace de jeu.',
 'Klavier':'Piano','Gitarre':'Guitare','Animaux':'Animaux','Tiergeräusche':'Sons des animaux','🐾 Tiergeräusche':'🐾 Sons des animaux','Xylophon':'Xylophone','Schlagzeug':'Batterie','Trompete':'Trompette','Blockflöte':'Flûte à bec','Eigener Klang':'Mes sons','Bass':'Basse','Geige':'Violon','Cello':'Violoncelle','Synthesizer':'Synthétiseur','🎹 Klavier':'🎹 Piano','🎸 Gitarre':'🎸 Guitare','🪇 Xylophon':'🪇 Xylophone','🥁 Schlagzeug':'🥁 Batterie','🎺 Trompete':'🎺 Trompette','🪈 Blockflöte':'🪈 Flûte à bec','🎤 Eigener Klang':'🎤 Mes sons','🎸 Bass':'🎸 Basse','🎻 Geige':'🎻 Violon','𝄢 Cello':'𝄢 Violoncelle','🎛️ Synthesizer':'🎛️ Synthétiseur',
 '🎤 Meine eigenen Klänge':'🎤 Mes propres sons','▶ Spielen':'▶ Jouer','✎ Bearbeiten':'✎ Modifier',
 'Wähle „Bearbeiten“, tippe auf eine farbige Taste und nimm ein Geräusch auf. Du kannst es anhören und ihm einen Namen geben – der Name ist freiwillig.':'Choisis « Modifier », touche une touche colorée et enregistre un son. Tu peux l’écouter et lui donner un nom – c’est facultatif.',

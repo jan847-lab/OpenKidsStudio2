@@ -1,5 +1,5 @@
 /* OpenKidsStudio – Offline-Cache für GitHub Pages */
-const CACHE_NAME = 'openkidsstudio-offline-v2';
+const CACHE_NAME = 'openkidsstudio-offline-v3';
 const APP_FILES = [
   './',
   './index.html',

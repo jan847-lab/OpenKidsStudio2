@@ -321,7 +321,36 @@ async function loadDrumSample(name){if(drumBuffers[name])return drumBuffers[name
 function playDrum(i){const name=drumNames[i];loadDrumSample(name).then(buffer=>{if(!isAudible('Schlagzeug'))return;const c=audio(),src=c.createBufferSource(),gain=c.createGain();src.buffer=buffer;gain.gain.value=name==='Crash'?.72:name==='HiHat'?.62:.9;src.connect(gain);gain.connect(master);src.start()}).catch(err=>{console.warn('Drum-Sample nicht geladen:',name,err);fallback(i,.45,'Schlagzeug')})}
 
 const $=id=>document.getElementById(id);
-function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+$('volume').value;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
+function audio(){
+ if(!ctx){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error('Web Audio wird von diesem Browser nicht unterstützt.');
+  ctx=new AudioContextClass();master=ctx.createGain();master.gain.value=+$('volume').value;master.connect(ctx.destination);
+ }
+ // iOS kann den Audiokontext nach Inaktivität oder beim Wechseln der App pausieren.
+ // resume() wird zusätzlich direkt aus der Nutzeraktion heraus aufgerufen (siehe unlockAudio).
+ if(ctx.state==='suspended'){
+  const resumePromise=ctx.resume();
+  if(resumePromise&&typeof resumePromise.catch==='function')resumePromise.catch(err=>console.warn('Audio konnte nicht aktiviert werden:',err));
+ }
+ return ctx;
+}
+function unlockAudio(event){
+ // Nur bei einer bewussten Bedienaktion freischalten, nicht beim bloßen Scrollen.
+ const target=event&&event.target;
+ if(target&&target.closest&&!target.closest('button, .pad, .instrument, input, select, [role="button"]'))return;
+ try{
+  const c=audio();
+  if(c.state!=='running'){
+   const resumePromise=c.resume();
+   if(resumePromise&&typeof resumePromise.catch==='function')resumePromise.catch(err=>console.warn('iOS-Audiofreigabe fehlgeschlagen:',err));
+  }
+ }catch(err){console.warn('Audioinitialisierung fehlgeschlagen:',err)}
+}
+// iPhone/iPad benötigen resume() unmittelbar innerhalb einer Touch-/Pointer-Aktion.
+// Capture stellt sicher, dass dies vor dem jeweiligen Instrument-Click geschieht.
+document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
+document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 const ownDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('meine-musik-eigene-klaenge',1);req.onupgradeneeded=()=>req.result.createObjectStore('sounds',{keyPath:'index'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
 async function saveOwnSound(index,blob,label){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').put({index,blob,label:label.trim()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});ownSounds.set(index,{blob,label:label.trim(),buffer:null,url:null});}
 async function deleteOwnSound(index){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').delete(index);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const old=ownSounds.get(index);if(old?.url)URL.revokeObjectURL(old.url);ownSounds.delete(index);}

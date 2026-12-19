@@ -1,8 +1,11 @@
 /* OpenKidsStudio – Offline-Cache für GitHub Pages */
-const CACHE_NAME = 'openkidsstudio-offline-v1';
+const CACHE_NAME = 'openkidsstudio-offline-v2';
 const APP_FILES = [
   './',
   './index.html',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './sounds/instrumente.js',
   './sounds/samples-and-export.js',
   './sounds/Elephant_trumpeting.mp3',

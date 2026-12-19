@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "OpenKidsStudio – Musik für Kinder",
+  "short_name": "OpenKidsStudio",
+  "description": "Ein buntes Musikstudio zum Spielen, Ausprobieren und Musikmachen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#dff3ff",
+  "theme_color": "#36a9f5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpenKidsStudio</title>
+<style>
+:root{--ink:#24365d;--sky:#dff3ff;--panel:#fffaf2;--blue:#36a9f5;--green:#8bdc24;--yellow:#ffd12e;--orange:#ff8736;--purple:#b66be9;--pink:#ff8eb6}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#bceaff,#e8f5ff 48%,#fff0c9);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:18px}
+.app{max-width:1220px;margin:auto;background:linear-gradient(#aee1ff 0%,#e4f7ff 36%,#b5e9a1 68%,#ffe4a0 100%);border:1px solid #fff;border-radius:28px;box-shadow:0 18px 45px #587c9a44;overflow:hidden;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 16px}
+h1{font-size:clamp(25px,3vw,38px);margin:0;color:#244577;letter-spacing:-1px}.subtitle{font-size:13px;color:#52749a;margin-top:3px}
+.topright{display:flex;gap:8px}.round{border:0;border-radius:50%;width:42px;height:42px;background:#fff;box-shadow:0 3px 8px #46688a33;font-size:20px;color:#355078}
+.instruments{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;margin:0 8px 18px}
+.instrument{border:2px solid #fff;background:#ffffffb8;border-radius:20px;padding:10px 5px 9px;min-height:102px;box-shadow:0 4px 9px #5b86a633;cursor:pointer;color:var(--ink);font:inherit;font-weight:800;transition:.15s}
+.instrument .emoji{font-size:35px;display:block;margin-bottom:4px}.instrument.active{background:#fff7c8;border:3px solid #ffd33e;transform:translateY(-3px);box-shadow:0 6px 15px #e6b83b55}
+.mic-panel{display:none;margin:12px 5px 0;padding:16px;background:#fffaf0e8;border:2px solid #fff;border-radius:22px;box-shadow:0 4px 12px #795e3920}.mic-panel.visible{display:block}.mic-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mic-head strong{font-size:18px}.mic-help{font-size:13px;color:#65748e;margin:8px 0 12px}.mic-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mic-actions input{font:inherit;border:2px solid #e1e7ef;border-radius:12px;padding:10px 12px;min-width:170px;max-width:100%}.mic-actions button{border:0;border-radius:13px;padding:10px 14px;background:#edf2f8;color:#354b70;font:inherit;font-weight:800;cursor:pointer}.mic-actions button.primary{background:#ff655c;color:white}.mic-actions button:disabled{opacity:.45;cursor:default}.mic-selected{font-weight:800;color:#365078}.mic-state{font-size:12px;color:#697891;margin-top:9px;min-height:18px}.pad.editing{outline:5px solid #fff;box-shadow:0 0 0 8px #365078, inset 0 5px 0 #ffffff66}.pad.has-sample:after{content:"●";position:absolute;right:13px;top:10px;background:#fff;color:#365078;border-radius:50%;width:21px;height:21px;font-size:12px;text-shadow:none;display:grid;place-items:center}.playzone{background:linear-gradient(180deg,#ffffff66,#ffffff22);border-radius:26px;padding:15px 18px 18px;margin:0 5px}
+.padrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.padrow.drums{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pad{height:clamp(150px,22vw,230px);border:0;border-radius:28px;color:white;font:inherit;font-weight:900;box-shadow:inset 0 5px 0 #ffffff66,inset 0 -8px 0 #00000017,0 9px 0 #00000019,0 13px 18px #3c668033;cursor:pointer;position:relative;transition:transform .08s,filter .08s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-shadow:0 2px 3px #0002}
+.pad:active,.pad.hit{transform:translateY(7px) scale(.985);filter:brightness(1.12);box-shadow:inset 0 5px 0 #ffffff66,inset 0 -3px 0 #00000017,0 2px 0 #00000019}
+.pad .symbol{font-size:clamp(27px,4vw,48px);line-height:1}.pad .note{font-size:clamp(20px,2.5vw,32px)}.pad .hint{font-size:11px;opacity:.92}
+.p1{background:linear-gradient(145deg,#55c5ff,#1689e5)}.p2{background:linear-gradient(145deg,#b1f33b,#67c80d)}.p3{background:linear-gradient(145deg,#ffe45b,#ffb900)}.p4{background:linear-gradient(145deg,#ffad4d,#f15b22)}.p5{background:linear-gradient(145deg,#d28aff,#963ed2)}.p6{background:linear-gradient(145deg,#ff9fc4,#e34c91)}.p7{background:linear-gradient(145deg,#70d8bd,#219b83)}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fffaf0e8;border:1px solid #fff;border-radius:24px;padding:12px 14px;margin:16px 5px 0;box-shadow:0 4px 12px #795e3920}
+.control{border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:800;font-size:16px;color:#31466d;background:#fff;box-shadow:0 3px 0 #c9c4c6,0 5px 10px #53677b22;cursor:pointer}
+.control.record{background:#ff655c;color:white;box-shadow:0 3px 0 #d33c37}.control.playing{background:#dff5c8;color:#285d25;box-shadow:0 3px 0 #91c86c}.control:disabled{opacity:.5;cursor:default}
+.export-choice{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#526486}.export-choice select{border:0;border-radius:12px;padding:10px 12px;background:#fff;color:#31466d;font:inherit;font-weight:800;box-shadow:0 2px 0 #d9dce2}.vol{display:flex;align-items:center;gap:9px;margin-left:auto;padding:0 10px}.vol input{width:125px;accent-color:#299ce9}
+.toggle{background:#f4eaff;color:#6942a1}.status{font-size:12px;color:#6b7891;min-width:100px}
+.timeline{margin:12px 5px 0;background:#fffaf4;border:1px solid #fff;border-radius:23px;box-shadow:0 5px 14px #806b4c22;overflow:hidden}
+.timeline-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee5da;font-weight:900}
+.timeline-head small{font-weight:500;color:#7a8497}
+.timeline-body{padding:10px 14px 14px}
+.ruler{display:grid;grid-template-columns:190px repeat(4,1fr);font-size:12px;color:#737b8f;padding:0 4px 7px}
+.track{display:grid;grid-template-columns:190px 1fr;min-height:54px;border-top:1px solid #eee8df}
+.trackname{display:flex;align-items:center;gap:7px;font-weight:800;padding:7px 8px;border-right:1px solid #e8e1d8;font-size:14px;background:var(--track-bg,#f7f8fb);border-left:5px solid var(--track-color,#9aa)}.trackname .tracklabel{flex:1}.track-action{border:0;border-radius:9px;width:32px;height:32px;display:grid;place-items:center;padding:0;background:#ffffffc9;color:#40516d;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 1px 2px #0001}.track-action:hover{background:#fff;transform:translateY(-1px)}.track-action.active{background:#334b77;color:#fff;box-shadow:0 0 0 2px #ffffffaa inset}.track-action:focus-visible{outline:3px solid #f0b52b;outline-offset:2px}.track.muted .lane{opacity:.35}.track.soloed .trackname{box-shadow:inset 0 0 0 2px #e6b83b}
+.lane{position:relative;min-height:54px;background:repeating-linear-gradient(90deg,var(--lane-bg,#fff) 0,var(--lane-bg,#fff) calc(25% - 1px),#e8e2d9 calc(25% - 1px),#e8e2d9 25%)}
+.note{position:absolute;top:12px;height:28px;border-radius:9px;min-width:22px;box-shadow:inset 0 2px 0 #ffffff66,0 2px 3px #0002;cursor:grab;touch-action:none}
+.playhead{position:absolute;z-index:5;top:0;bottom:0;width:2px;background:#e53935;box-shadow:0 0 0 1px #ffffffaa;pointer-events:none;left:0}.playhead:before{content:"";position:absolute;top:0;left:-4px;width:10px;height:7px;background:#e53935;border-radius:0 0 3px 3px}
+.note.selected{outline:3px solid #334b77;outline-offset:2px}.note-handle{position:absolute;right:0;top:0;width:10px;height:100%;border-radius:0 9px 9px 0;background:#ffffff66;cursor:ew-resize;touch-action:none}.note-handle:after{content:"";position:absolute;right:3px;top:7px;bottom:7px;width:2px;border-radius:2px;background:#ffffffcc}
+.editbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 0 0}.mini{border:0;border-radius:12px;padding:8px 12px;background:#f0f3f8;color:#354b70;font-weight:700;cursor:pointer}
+.empty{font-size:13px;color:#8790a0;padding:14px;text-align:center}
+.footer{text-align:center;font-size:12px;color:#55718c;padding:12px 0 0}
+/* Touch- und Mobiloptimierung */
+html{ -webkit-text-size-adjust:100%; }
+button,input{font:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad,.instrument,.control,.mini,.track-action{user-select:none;-webkit-user-select:none}
+
+.settings-panel{margin:0 8px 16px;padding:15px;background:#fffaf0ed;border:1px solid #fff;border-radius:22px;box-shadow:0 5px 16px #526b8730}
+.settings-panel[hidden]{display:none}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:18px}
+.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.setting-card{background:#ffffffc9;border:1px solid #e8edf2;border-radius:16px;padding:13px;min-width:0}
+.setting-card>strong{display:block;margin-bottom:7px}.setting-card p{font-size:12px;color:#718096;margin:4px 0 10px}
+.setting-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;font-size:13px;font-weight:700;color:#526486}
+.setting-line select{min-width:0;max-width:65%;border:0;border-radius:10px;padding:9px;background:#f0f4f8;color:#31466d;font:inherit;font-weight:700}
+.export-button{margin-top:5px;width:100%;background:#e5f4ff}
+.instrument-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.instrument-options label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.instruments .instrument[hidden]{display:none!important}
+.setting-card small{display:block;font-size:11px;color:#78869a;line-height:1.35}
+body.dark{background:linear-gradient(145deg,#18263c,#202d46 48%,#29354a);color:#e8efff}
+body.dark .app{background:linear-gradient(#263d5a 0%,#263a52 36%,#294a43 68%,#57452b 100%);border-color:#52657e}
+body.dark h1{color:#f0f5ff}body.dark .subtitle,body.dark .footer{color:#c1d0e4}
+body.dark .playzone{background:#17263a99}
+body.dark .controls,body.dark .mic-panel,body.dark .timeline,body.dark .settings-panel{background:#26364ceF;border-color:#53657c;color:#edf3ff}
+body.dark .setting-card{background:#34475f;border-color:#5a6c82}
+body.dark .setting-card p,body.dark .setting-card small,body.dark .setting-line{color:#d1dced}
+body.dark .setting-line select{background:#1d2c40;color:#edf3ff}
+body.dark .instrument{background:#34475fcc;color:#edf3ff;border-color:#8194aa}
+body.dark .instrument.active{background:#665b32;border-color:#ffd33e}
+body.dark .trackname{color:#24365d}
+body.dark .timeline-head{border-color:#526078}body.dark .lane{background-color:#26364c}
+body.dark .ruler,body.dark .timeline-head small{color:#c5d1e2}
+body.dark .mini{background:#42556d;color:#fff}
+@media(max-width:850px){.settings-grid{grid-template-columns:1fr 1fr}.instruments-setting{grid-column:1/-1}}
+@media(max-width:560px){.settings-panel{margin:0 2px 12px;padding:11px}.settings-grid{grid-template-columns:1fr}.instruments-setting{grid-column:auto}.setting-line select{max-width:68%}}
+
+@media(max-width:760px){
+ body{padding:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .app{padding:10px;border-radius:18px}
+ header{gap:8px;padding:4px 3px 12px}.topright{gap:5px}.round{width:40px;height:40px;flex:0 0 40px}
+ .instruments{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 2px 12px}
+ .instrument{min-width:0;min-height:76px;padding:7px 3px;border-radius:14px;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+ .instrument .emoji{font-size:25px;margin-bottom:3px}
+ .playzone{padding:10px 8px 13px;margin:0 2px;border-radius:18px}
+ .padrow{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .padrow.drums{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pad{width:100%;height:clamp(100px,25vw,145px);min-width:0;border-radius:15px;gap:7px;padding:5px}
+ .pad .symbol{font-size:26px}.pad .note{font-size:18px}.pad .hint{display:none}
+ .controls{gap:8px;padding:10px;margin:12px 2px 0;border-radius:18px}
+ .control{flex:1 1 28%;min-width:0;padding:12px 8px;font-size:13px;white-space:nowrap}
+ .export-choice{flex:1 1 100%;justify-content:center;padding:3px}.vol{flex:1 1 100%;margin:0;padding:4px 8px}.vol input{flex:1;width:auto;min-width:80px;height:30px}
+ .status{flex:1 1 100%;min-width:0;text-align:center;padding:3px}
+ .mic-panel{margin:10px 2px 0;padding:12px;border-radius:17px}
+ .mic-actions{gap:7px}.mic-actions button{min-height:42px;padding:9px 11px}.mic-actions input{min-width:0;flex:1 1 150px;width:100%;min-height:42px}
+ .timeline{margin:10px 2px 0;border-radius:17px}
+ .timeline-head{gap:8px;padding:10px;flex-wrap:wrap}.timeline-head small{flex:1 1 100%;order:3}
+ .timeline-body{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:9px}
+ .ruler,#tracks,.editbar{min-width:560px}
+ .ruler{grid-template-columns:105px repeat(4,1fr)}.track{grid-template-columns:105px 1fr}.trackname{font-size:11px;padding:5px;gap:4px}.track-action{width:32px;height:36px;flex:0 0 32px}
+ .editbar{gap:6px}.mini{min-height:40px;padding:9px 11px}
+ .footer{font-size:11px;padding:10px 3px}
+}
+@media(max-width:390px){
+ h1{font-size:25px}.subtitle{font-size:11px}
+ .instrument{font-size:11px;min-height:70px}.instrument .emoji{font-size:22px}
+ .pad{height:clamp(92px,27vw,112px)}.pad .symbol{font-size:23px}.pad .note{font-size:16px}
+ .control{font-size:12px;padding:11px 5px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ body{padding:4px}.app{padding:8px}.instruments{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.instrument{min-height:60px;font-size:11px}.instrument .emoji{font-size:21px}
+ .padrow{grid-template-columns:repeat(7,minmax(0,1fr))}.padrow.drums{grid-template-columns:repeat(5,minmax(0,1fr))}.pad{height:105px}
+ header{padding-bottom:8px}.playzone{padding:8px}.controls{margin-top:8px}
+}
+
+.help-overlay{position:fixed;inset:0;z-index:1000;background:#17263a99;display:flex;align-items:center;justify-content:center;padding:18px}
+.help-overlay[hidden]{display:none}
+.help-dialog{width:min(760px,100%);max-height:min(86vh,900px);overflow:auto;background:#fffdf8;color:#304363;border:2px solid #fff;border-radius:24px;padding:22px;box-shadow:0 18px 60px #10213b55}
+.help-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.help-head h2{margin:0;font-size:23px}.help-close{border:0;border-radius:50%;width:40px;height:40px;background:#edf2f8;color:#354b70;font-size:22px;cursor:pointer}
+.help-content h3{margin:17px 0 5px;font-size:16px}.help-content p,.help-content li{font-size:14px;line-height:1.5}.help-content ul{padding-left:22px;margin:6px 0}.help-tip{background:#edf7ff;border-radius:14px;padding:11px 14px;margin-top:14px;font-size:13px;line-height:1.5}
+body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}body.dark .help-close{background:#42556d;color:#fff}body.dark .help-tip{background:#344b63}
+@media(max-width:560px){.help-overlay{padding:8px}.help-dialog{padding:16px;border-radius:18px;max-height:92vh}.help-head h2{font-size:20px}}
+</style><script src="sounds/instrumente.js"></script><script src="sounds/samples-and-export.js"></script>
+</head>
+<body><main class="app">
+<header><div><h1>♫ OpenKidsStudio</h1><div class="subtitle">Drück eine Taste und mach deine eigene Musik!</div></div><div class="topright"><button class="round" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false">⚙</button><button class="round" id="helpBtn" title="Hilfe" aria-label="Hilfe" aria-haspopup="dialog">?</button></div></header>
+
+<section class="help-overlay" id="helpOverlay" hidden>
+ <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-head"><h2 id="helpTitle">❔ Hilfe · So funktioniert OpenKidsStudio</h2><button class="help-close" id="closeHelp" aria-label="Schließen">×</button></div>
+  <div class="help-content" id="helpGerman">
+   <p><strong>Willkommen in deiner Klangwerkstatt!</strong> Hier kannst du Instrumente ausprobieren und deine eigene Musik aufnehmen.</p>
+   <h3>🎹 1. Instrument auswählen</h3><p>Tippe oben auf ein Instrument – zum Beispiel Klavier, Gitarre oder Tiergeräusche. Mit den bunten Tasten spielst du Töne. Am Computer kannst du auch die Tasten <strong>A, S, D, F, G, H und J</strong> benutzen.</p>
+   <h3>🔴 2. Musik aufnehmen und anhören</h3><p>Drücke <strong>● Aufnehmen</strong> und spiele deine Melodie. Drücke <strong>▶ Abspielen</strong>, um sie anzuhören. Mit <strong>■ Stopp</strong> hältst du die Wiedergabe an. Der Lautstärkeregler verändert die Gesamtlautstärke.</p>
+   <h3>🎵 3. Deine Musik bearbeiten</h3><p>Öffne unten <strong>♫ Meine Musik</strong>. Dort siehst du deine aufgenommenen Töne. Ziehe einen Ton nach links oder rechts, um ihn zeitlich zu verschieben. Ziehe ihn nach oben oder unten, um die Tonhöhe zu ändern. Am kleinen Griff am rechten Rand kannst du ihn länger oder kürzer machen. Mit einem Klick wählst du einen Ton aus; dann kannst du ihn höher, tiefer setzen oder löschen.</p>
+   <h3>🎤 4. Eigene Klänge aufnehmen</h3><p>Wähle <strong>Eigener Klang</strong>. Tippe auf <strong>Bearbeiten</strong>, wähle eine bunte Taste und drücke <strong>Aufnahme starten</strong>. Sprich, singe oder mache ein Geräusch – bis zu fünf Sekunden. Danach kannst du es anhören und übernehmen. Ein Name ist freiwillig. Zum Aufnehmen muss der Mikrofonzugriff erlaubt sein.</p>
+   <h3>⚙️ 5. Einstellungen</h3><p>Über das Zahnrad kannst du die Sprache wechseln, Farben und Tag-/Nachtmodus einstellen und weitere Instrumente einblenden. Unter den Einstellungen findest du auch den Musikexport: Speichere deinen Song als MP3 oder WAV.</p>
+   <div class="help-tip">💡 <strong>Tipp:</strong> Probiere einfach herum – du kannst verschiedene Instrumente aufnehmen und sie gemeinsam abspielen. Viel Spaß beim Musikmachen!</div>
+  </div>
+  <div class="help-content" id="helpFrench" hidden>
+   <p><strong>Bienvenue dans ton atelier musical !</strong> Tu peux y découvrir des instruments et enregistrer ta propre musique.</p>
+   <h3>🎹 1. Choisir un instrument</h3><p>Appuie sur un instrument en haut – par exemple le piano, la guitare ou les sons des animaux. Joue avec les touches colorées. Sur ordinateur, tu peux aussi utiliser les touches <strong>A, S, D, F, G, H et J</strong> du clavier.</p>
+   <h3>🔴 2. Enregistrer et écouter</h3><p>Appuie sur <strong>● Enregistrer</strong>, puis joue ta mélodie. Appuie sur <strong>▶ Lire</strong> pour l’écouter. Le bouton <strong>■ Stop</strong> arrête la lecture. Le curseur règle le volume général.</p>
+   <h3>🎵 3. Modifier ta musique</h3><p>Ouvre <strong>♫ Ma musique</strong> en bas. Tu y verras les sons enregistrés. Fais glisser une note vers la gauche ou la droite pour changer sa position dans le temps. Fais-la glisser vers le haut ou le bas pour changer sa hauteur. Tire la petite poignée à droite pour la raccourcir ou l’allonger. Appuie sur une note pour la sélectionner, puis tu peux la monter, la descendre ou la supprimer.</p>
+   <h3>🎤 4. Enregistrer tes propres sons</h3><p>Choisis <strong>Mes sons</strong>, puis appuie sur <strong>Modifier</strong>. Sélectionne une touche colorée et appuie sur <strong>Démarrer l’enregistrement</strong>. Parle, chante ou fais un bruit – jusqu’à cinq secondes. Tu peux ensuite écouter le son et le valider. Tu peux lui donner un nom, mais ce n’est pas obligatoire. L’accès au microphone doit être autorisé.</p>
+   <h3>⚙️ 5. Paramètres</h3><p>Avec la roue dentée, tu peux changer de langue, choisir les couleurs et le mode jour ou nuit, et afficher d’autres instruments. Tu trouveras aussi l’export de musique dans les paramètres : enregistre ton morceau au format MP3 ou WAV.</p>
+   <div class="help-tip">💡 <strong>Astuce :</strong> Amuse-toi à essayer différentes choses ! Tu peux enregistrer plusieurs instruments et les écouter ensemble. Bonne création musicale !</div>
+  </div>
+ </div>
+</section>
+
+<section class="settings-panel" id="settingsPanel" hidden aria-label="Einstellungen">
+ <div class="settings-head"><strong>⚙ Einstellungen</strong><button class="mini" id="closeSettings">Schließen ✕</button></div>
+ <div class="settings-grid">
+  <div class="setting-card">
+   <strong>🌍 Langue / Sprache</strong>
+   <label class="setting-line" for="languageSelect">Langue
+    <select id="languageSelect" aria-label="Langue"><option value="fr" selected>Français</option><option value="de">Deutsch</option></select>
+   </label>
+  </div>
+  <div class="setting-card">
+   <strong>🎵 Song exportieren</strong>
+   <p>Speichere deine Musik auf diesem Gerät.</p>
+   <label class="setting-line" for="exportFormat">Dateiformat
+    <select id="exportFormat" aria-label="Exportformat"><option value="mp3" selected>MP3 – klein & kompatibel</option><option value="wav">WAV – unkomprimiert</option></select>
+   </label>
+   <button class="control export-button" id="export">⬇ Song exportieren</button>
+  </div>
+  <div class="setting-card">
+   <strong>🎨 Aussehen</strong>
+   <label class="setting-line" for="colorTheme">Tastenfarben
+    <select id="colorTheme"><option value="classic">Bunt (Original)</option><option value="pastel">Pastell</option><option value="bold">Kräftig</option></select>
+   </label>
+   <label class="setting-line" for="lightMode">Darstellung
+    <select id="lightMode"><option value="light">Tag-Modus</option><option value="dark">Nacht-Modus</option></select>
+   </label>
+  </div>
+  <div class="setting-card instruments-setting">
+   <strong>🎹 Instrumente</strong>
+   <p>Wähle aus, welche Instrumente oben angezeigt werden.</p>
+   <div id="instrumentOptions" class="instrument-options"></div>
+   <label class="setting-line" for="synthSound">🎛️ Synthesizer-Klang
+    <select id="synthSound" aria-label="Synthesizer-Klang">
+     <option value="lead_2_sawtooth">Sägezahn – kräftig</option>
+     <option value="lead_1_square">Rechteck – Retro</option>
+     <option value="lead_3_calliope">Calliope – verspielt</option>
+     <option value="lead_5_charang">Charang – rockig</option>
+     <option value="pad_2_warm">Warm Pad – weich</option>
+     <option value="pad_3_polysynth">Poly-Synth – breit</option>
+     <option value="fx_8_scifi">Sci-Fi – futuristisch</option>
+    </select>
+   </label>
+   <small>Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.</small>
+   <small id="animalCredit">Tieraufnahmen (kurze Ausschnitte):
+    <a href="https://commons.wikimedia.org/wiki/File:George_vuf_1996.ogg" target="_blank" rel="noopener">Hund – Broadbeer (gemeinfrei)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg" target="_blank" rel="noopener">Katze – Dan Crosby, echte Aufnahme seiner Katze Silas (CC BY-SA 3.0)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg" target="_blank" rel="noopener">Elefant – தகவலுழவன் (CC0)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg" target="_blank" rel="noopener">Schaf – Eviatar Bach (gemeinfrei)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg" target="_blank" rel="noopener">Ziege – stephan (gemeinfrei)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga" target="_blank" rel="noopener">Frosch – MichaeltheFox8621 (CC BY-SA 4.0)</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg" target="_blank" rel="noopener">Löwe – Info-farmer (gemeinfrei)</a>.
+   </small>
+  </div>
+ </div>
+</section>
+<section class="instruments" id="instruments">
+<button class="instrument active" data-inst="Klavier"><span class="emoji">🎹</span>Klavier</button>
+<button class="instrument" data-inst="Gitarre"><span class="emoji">🎸</span>Gitarre</button>
+<button class="instrument" data-inst="Xylophon" hidden><span class="emoji">🪇</span>Xylophon</button>
+<button class="instrument" data-inst="Animaux"><span class="emoji">🐾</span>Animaux</button>
+<button class="instrument" data-inst="Schlagzeug"><span class="emoji">🥁</span>Schlagzeug</button>
+<button class="instrument" data-inst="Trompete"><span class="emoji">🎺</span>Trompete</button>
+<button class="instrument" data-inst="Blockflöte"><span class="emoji">🪈</span>Blockflöte</button>
+<button class="instrument" data-inst="Stimme"><span class="emoji">🎤</span>Eigener Klang</button>
+<button class="instrument" data-inst="Bass" hidden><span class="emoji">🎸</span>Bass</button>
+<button class="instrument" data-inst="Geige" hidden><span class="emoji">🎻</span>Geige</button>
+<button class="instrument" data-inst="Cello" hidden><span class="emoji">𝄢</span>Cello</button>
+<button class="instrument" data-inst="Synthesizer" hidden><span class="emoji">🎛️</span>Synthesizer</button>
+</section>
+<section class="playzone"><div class="padrow" id="pads"></div></section>
+<section class="mic-panel" id="micPanel">
+ <div class="mic-head"><strong>🎤 Meine eigenen Klänge</strong><div class="mic-actions"><button id="playMode" class="primary">▶ Spielen</button><button id="editMode">✎ Bearbeiten</button></div></div>
+ <div class="mic-help">Wähle „Bearbeiten“, tippe auf eine farbige Taste und nimm ein Geräusch auf. Du kannst es anhören und ihm einen Namen geben – der Name ist freiwillig.</div>
+ <div class="mic-actions"><span class="mic-selected" id="micSelected">Noch keine Taste ausgewählt</span></div>
+ <div class="mic-actions" style="margin-top:10px"><button id="micRecord" class="primary" disabled>● Aufnahme starten</button><button id="micStop" disabled>■ Aufnahme beenden</button><button id="micPreview" disabled>▶ Anhören</button><button id="micSave" disabled>✓ Übernehmen</button><button id="micAgain" disabled>↻ Neu aufnehmen</button><input id="micLabel" maxlength="20" placeholder="Name (optional)" aria-label="Name des eigenen Klangs"><button id="micDelete" disabled>🗑 Klang löschen</button></div>
+ <div class="mic-state" id="micState" aria-live="polite">Zum Starten wird beim ersten Aufnehmen nach Mikrofonzugriff gefragt.</div>
+</section>
+<section class="controls">
+<button class="control record" id="record">● Aufnehmen</button><button class="control" id="play">▶ Abspielen</button><button class="control" id="stop">■ Stopp</button>
+<div class="vol">🔊 <input type="range" min="0" max="1" step=".01" value=".65" id="volume"></div>
+<button class="control toggle" id="toggle">♫ Meine Musik　⌄</button><span class="status" id="status">Bereit zum Spielen</span>
+</section>
+<section class="timeline" id="timeline" hidden>
+<div class="timeline-head"><span>🎵 Meine Musik</span><small>Ziehe die Töne nach links, rechts, oben oder unten.</small><button class="mini" id="hide">Einklappen　⌄</button></div>
+<div class="timeline-body"><div class="ruler"><span></span><span>0:00</span><span>0:05</span><span>0:10</span><span>0:15</span></div>
+<div id="tracks"></div><div class="editbar"><button class="mini" id="up">↑ Ton höher</button><button class="mini" id="down">↓ Ton tiefer</button><button class="mini" id="delete">🗑 Löschen</button><button class="mini" id="clear">Alles löschen</button><span class="status">🔇 Stumm · 🎧 Solo · Einen Ton anklicken, um ihn auszuwählen.</span></div></div></section>
+<div class="footer">OpenKidsStudio – Musik für große Ideen ✨ · Schlagzeug-Samples: Pearl Master Studio (CC BY 3.0)</div>
+</main>
+<script>
+const colorPalettes={
+ classic:['#36a9f5','#8bdc24','#ffd12e','#ff8736','#b66be9','#e34c91','#219b83'],
+ pastel:['#83cfff','#b7df83','#ffe28a','#ffbd91','#c9a4ed','#f3a9c8','#8fd6c7'],
+ bold:['#087de0','#55a900','#e7ad00','#e65a18','#8738c8','#d52c79','#087e70']
+};
+let palettes=[...colorPalettes.classic];
+const noteSets={Animaux:[['Chien','Chat','Éléphant','Mouton','Chèvre','Grenouille','Lion'],[110,130,150,170,190,210,230]],Klavier:[['C','D','E','F','G','A','H'],[261.6,293.7,329.6,349.2,392,440,493.9]],Gitarre:[['C','Dm','Em','F','G','Am','H°'],[130.8,146.8,164.8,174.6,196,220,246.9]],Xylophon:[['C','D','E','F','G','A','H'],[523.3,587.3,659.3,698.5,784,880,987.8]],Schlagzeug:[['Kick','Snare','Hi-Hat','Tom','Crash'],[90,180,320,140,500]],Trompete:[['C','D','E','F','G','A','H'],[261.6,293.7,329.6,349.2,392,440,493.9]],Blockflöte:[['C','D','E','F','G','A','H'],[523.3,587.3,659.3,698.5,784,880,987.8]],Stimme:[['Hallo','Ah','Oh','Hey','La','Hm','Juhu'],[330,392,440,523,587,659,784]],Bass:[['C','D','E','F','G','A','H'],[65.4,73.4,82.4,87.3,98,110,123.5]],Geige:[['C','D','E','F','G','A','H'],[261.6,293.7,329.6,349.2,392,440,493.9]],Cello:[['C','D','E','F','G','A','H'],[130.8,146.8,164.8,174.6,196,220,246.9]],Synthesizer:[['C','D','E','F','G','A','H'],[261.6,293.7,329.6,349.2,392,440,493.9]]};
+let current='Klavier',events=[],selected=null,recording=false,recordStart=0,playTimer=null,ctx=null,master=null;
+let ownMode='play',micStream=null,mediaRecorder=null,micChunks=[],pendingBlob=null,pendingUrl=null,selectedOwnPad=0,micStopTimer=null,micBackingTimer=null;
+let transportTimer=null,transportStartedAt=0,transportIndex=0,transportCycleNo=0,transportList=[],transportLoop=false,transportEndAt=0;
+const ownSounds=new Map();
+const animalSamples={
+ 0:'sounds/George_vuf_1996.ogg',
+ 1:'sounds/Meow.ogg',
+ 2:'sounds/Elephant_trumpeting.mp3',
+ 3:'sounds/Sheep_bleat.ogg',
+ 4:'sounds/Herd_of_goats_bleating.ogg',
+ 5:'sounds/Single_Frog_Croak.oga',
+ 6:'sounds/Lion_raring-sound1TamilNadu178.ogg'
+};
+// Kurze, bewusst ausgewählte Ausschnitte; auch längere Quellaufnahmen werden nicht komplett abgespielt.
+const animalDurations=[.33,.8,1.4,.5,1.8,1.4,2.1];
+const animalEmojis=['🐶','🐱','🐘','🐑','🐐','🐸','🦁'];
+const animalNames={fr:['Chien','Chat','Éléphant','Mouton','Chèvre','Grenouille','Lion'],de:['Hund','Katze','Elefant','Schaf','Ziege','Frosch','Löwe']};
+const animalBuffers={},animalLoading={},animalGains={};
+// Grobe Lautheitsangleichung per RMS-Normalisierung der tatsächlich abgespielten Ausschnitte.
+// Ein Peak-Limit verhindert dabei unangenehm laute Spitzen und digitales Clipping.
+function measureAnimalGain(buffer,i){
+ const seconds=Math.min(animalDurations[i],buffer.duration);
+ const end=Math.max(1,Math.floor(seconds*buffer.sampleRate));
+ let sum=0,count=0,peak=0;
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const data=buffer.getChannelData(ch);
+  for(let n=0;n<Math.min(end,data.length);n++){const v=data[n];sum+=v*v;count++;const a=Math.abs(v);if(a>peak)peak=a;}
+ }
+ const rms=Math.sqrt(sum/Math.max(1,count));
+ if(!rms||!peak)return 1;
+ const targetRms=0.14,peakCeiling=0.88,maxBoost=8;
+ return Math.min(targetRms/rms,peakCeiling/peak,maxBoost);
+}
+async function loadAnimalSample(i){
+ if(animalBuffers[i])return animalBuffers[i];
+ if(animalLoading[i])return animalLoading[i];
+ animalLoading[i]=(async()=>{const response=await fetch(window.OPENKIDS_AUDIO_ASSETS?.[animalSamples[i]]||animalSamples[i]);if(!response.ok)throw new Error('Animal sample unavailable');const bytes=await response.arrayBuffer();const buffer=await audio().decodeAudioData(bytes);animalBuffers[i]=buffer;animalGains[i]=measureAnimalGain(buffer,i);return buffer})();
+ try{return await animalLoading[i]}finally{delete animalLoading[i]}
+}
+async function warmAnimalSounds(){ $('status').textContent=uiLanguage==='fr'?'Chargement des cris des animaux…':'Tiergeräusche werden geladen …';try{await Promise.all(Object.keys(animalSamples).map(i=>loadAnimalSample(+i)));$('status').textContent=uiLanguage==='fr'?'Les cris des animaux sont prêts !':'Tiergeräusche sind bereit!'}catch(err){console.warn('Animal samples could not be loaded:',err);$('status').textContent=uiLanguage==='fr'?'Certains sons seront chargés au premier appui.':'Einige Tierklänge werden erst beim ersten Anschlag geladen.'}}
+function playAnimal(i){loadAnimalSample(i).then(buffer=>{if(!isAudible('Animaux'))return;const c=audio(),src=c.createBufferSource(),gain=c.createGain();src.buffer=buffer;gain.gain.value=animalGains[i]??measureAnimalGain(buffer,i);src.connect(gain);gain.connect(master);src.start(0,0,Math.min(animalDurations[i],buffer.duration))}).catch(err=>{console.warn('Animal sample failed:',i,err);$('status').textContent=uiLanguage==='fr'?'Ce son animal est momentanément indisponible.':'Dieses Tiergeräusch ist momentan nicht erreichbar.'})}
+const soundfontNames={Klavier:'acoustic_grand_piano',Gitarre:'acoustic_guitar_nylon',Xylophon:'xylophone',Schlagzeug:'percussion',Trompete:'trumpet',Blockflöte:'recorder',Stimme:'voice_oohs',Bass:'electric_bass_finger',Geige:'violin',Cello:'cello',Synthesizer:'lead_2_sawtooth'};
+const synthPresets={
+ lead_2_sawtooth:'Sägezahn – kräftig & elektronisch',
+ lead_1_square:'Rechteck – retro & spielerisch',
+ lead_3_calliope:'Calliope – hell & verspielt',
+ lead_5_charang:'Charang – rockig & markant',
+ pad_2_warm:'Warm Pad – weich & schwebend',
+ pad_3_polysynth:'Poly-Synth – breit & glänzend',
+ fx_8_scifi:'Sci-Fi – futuristische Effekte'
+};
+let selectedSynth='lead_2_sawtooth';
+const soundfonts={},loadingSounds={},mutedTracks=new Set(),soloTracks=new Set();
+const drumSamples={
+ Kick:'sounds/kick-01.wav',
+ Snare:'sounds/snare-01.wav',
+ HiHat:'sounds/hihat-closed.wav',
+ Tom:'sounds/tom-01.wav',
+ Crash:'sounds/crash-01.wav'
+};
+const drumBuffers={},drumLoading={};
+const drumNames=['Kick','Snare','HiHat','Tom','Crash'];
+async function loadDrumSample(name){if(drumBuffers[name])return drumBuffers[name];if(drumLoading[name])return drumLoading[name];drumLoading[name]=(async()=>{const response=await fetch(window.OPENKIDS_AUDIO_ASSETS?.[drumSamples[name]]||drumSamples[name]);if(!response.ok)throw new Error('Sample nicht erreichbar');const bytes=await response.arrayBuffer();const buffer=await audio().decodeAudioData(bytes);drumBuffers[name]=buffer;return buffer})();try{return await drumLoading[name]}finally{delete drumLoading[name]}}
+function playDrum(i){const name=drumNames[i];loadDrumSample(name).then(buffer=>{if(!isAudible('Schlagzeug'))return;const c=audio(),src=c.createBufferSource(),gain=c.createGain();src.buffer=buffer;gain.gain.value=name==='Crash'?.72:name==='HiHat'?.62:.9;src.connect(gain);gain.connect(master);src.start()}).catch(err=>{console.warn('Drum-Sample nicht geladen:',name,err);fallback(i,.45,'Schlagzeug')})}
+
+const $=id=>document.getElementById(id);
+function audio(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+$('volume').value;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx}
+const ownDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('meine-musik-eigene-klaenge',1);req.onupgradeneeded=()=>req.result.createObjectStore('sounds',{keyPath:'index'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+async function saveOwnSound(index,blob,label){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').put({index,blob,label:label.trim()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});ownSounds.set(index,{blob,label:label.trim(),buffer:null,url:null});}
+async function deleteOwnSound(index){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').delete(index);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const old=ownSounds.get(index);if(old?.url)URL.revokeObjectURL(old.url);ownSounds.delete(index);}
+async function loadOwnSounds(){try{const db=await ownDbPromise;const items=await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readonly'),r=tx.objectStore('sounds').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});items.forEach(x=>ownSounds.set(x.index,{blob:x.blob,label:x.label||'',buffer:null,url:null}));refreshPads()}catch(e){console.warn('Eigene Klänge konnten nicht geladen werden',e)}}
+async function ownBuffer(index){const item=ownSounds.get(index);if(!item)return null;if(!item.buffer)item.buffer=await audio().decodeAudioData(await item.blob.arrayBuffer());return item.buffer}
+async function playOwnSound(index,duration){const item=ownSounds.get(index);if(!item){fallback(index,duration,'Stimme');return}try{const c=audio(),buffer=await ownBuffer(index),src=c.createBufferSource(),gain=c.createGain();src.buffer=buffer;gain.gain.value=1;src.connect(gain);gain.connect(master);src.start();}catch(e){console.warn('Eigener Klang konnte nicht abgespielt werden',e)}}
+function setOwnMode(mode){ownMode=mode;$('playMode').classList.toggle('primary',mode==='play');$('editMode').classList.toggle('primary',mode==='edit');$('micRecord').disabled=mode!=='edit'||selectedOwnPad===null;$('micLabel').disabled=mode!=='edit'||selectedOwnPad===null;$('micDelete').disabled=mode!=='edit'||!ownSounds.has(selectedOwnPad);$('micSelected').textContent=selectedOwnPad===null?'Noch keine Taste ausgewählt':`Taste ${selectedOwnPad+1} · ${ownSounds.get(selectedOwnPad)?.label||('Taste '+(selectedOwnPad+1))}`;refreshPads();updateMicControls()}
+function updateMicControls(){const hasPending=!!pendingBlob,hasSaved=ownSounds.has(selectedOwnPad);$('micStop').disabled=!mediaRecorder||mediaRecorder.state!=='recording';$('micPreview').disabled=!hasPending;$('micSave').disabled=!hasPending;$('micAgain').disabled=!hasPending;$('micDelete').disabled=ownMode!=='edit'||!hasSaved;$('micRecord').disabled=ownMode!=='edit'||selectedOwnPad===null||!!mediaRecorder;$('micLabel').disabled=ownMode!=='edit'||selectedOwnPad===null}
+function updatePlayhead(seconds){
+ const position=Math.max(0,Math.min(16,seconds));
+ document.querySelectorAll('.lane .playhead').forEach(line=>{line.style.left=(position/16*100)+'%' });
+}
+function stopTransport(resetHead=true){
+ if(transportTimer){clearInterval(transportTimer);transportTimer=null}
+ transportList=[];transportIndex=0;transportLoop=false;
+ if(resetHead)updatePlayhead(0);
+}
+function startTransport({loop=false,onFinish=null,allowEmpty=false}={}){
+ stopTransport(false);
+ if(!events.length&&!allowEmpty)return false;
+ const c=audio();
+ transportList=[...events].filter(ev=>isAudible(ev.inst)).sort((a,b)=>a.t-b.t);
+ if(!transportList.length&&!allowEmpty)return false;
+ transportLoop=loop;transportIndex=0;transportCycleNo=0;
+ transportStartedAt=c.currentTime;
+ transportEndAt=Math.min(16,Math.max(...transportList.map(ev=>ev.t+(ev.d||.34))));
+ const tick=()=>{
+  if(c.state!=='running'){c.resume().catch(()=>{});}
+  const elapsed=Math.max(0,c.currentTime-transportStartedAt);
+  const cycleNo=Math.floor(elapsed/16);
+  if(transportLoop&&cycleNo!==transportCycleNo){transportCycleNo=cycleNo;transportIndex=0}
+  const position=transportLoop?(elapsed%16):Math.min(16,elapsed);
+  // Events are dispatched against the AudioContext clock, not a separate wall clock.
+  while(transportIndex<transportList.length&&transportList[transportIndex].t<=position){
+   const ev=transportList[transportIndex++];
+   playTone(ev.i,ev.d||.34,ev.inst);
+  }
+  updatePlayhead(position);
+  if(!transportLoop&&elapsed>=transportEndAt){
+   stopTransport(false);updatePlayhead(transportEndAt);
+   if(onFinish)onFinish();
+  }
+ };
+ tick();
+ transportTimer=setInterval(tick,20);
+ return true;
+}
+function stopMicBackingPlayback(){
+ if(micBackingTimer){clearInterval(micBackingTimer);micBackingTimer=null}
+ stopTransport(true);
+}
+function startMicBackingPlayback(){
+ if(micBackingTimer){clearInterval(micBackingTimer);micBackingTimer=null}
+ return startTransport({loop:true});
+}
+async function beginMicRecording(){
+ if(ownMode!=='edit'||selectedOwnPad===null)return;
+ try{
+  if(!window.isSecureContext){throw new Error('Mikrofon benötigt eine sichere Verbindung (HTTPS). Öffne die Musik-App über eine HTTPS-Adresse.');}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){throw new Error('Dieser Browser stellt die Mikrofonaufnahme nicht bereit. Bitte die aktuelle Version von Chrome verwenden.');}
+  if(events.length){showTimeline(true);renderTracks()}
+  // Wichtig für Android Chrome: Die Mikrofonanfrage wird direkt beim Tippen
+  // ausgelöst, noch bevor Audio-Samples asynchron geladen werden.
+  const micRequest=navigator.mediaDevices.getUserMedia({audio:true});
+  micStream=await micRequest;
+  const playbackContext=audio();
+  await playbackContext.resume();
+  const instruments=[...new Set(events.map(e=>e.inst))];
+  await Promise.all(instruments.map(inst=>inst==='Schlagzeug'?Promise.all(drumNames.map(loadDrumSample).map(p=>p.catch(()=>null))):loadInstrument(inst).catch(()=>null)));
+  await playbackContext.resume();
+  micChunks=[];pendingBlob=null;
+  if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+  mediaRecorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)micChunks.push(e.data)};
+  mediaRecorder.onstop=()=>{const recordedType=mediaRecorder?.mimeType||'audio/webm';stopMicBackingPlayback();pendingBlob=new Blob(micChunks,{type:recordedType});pendingUrl=URL.createObjectURL(pendingBlob);micStream?.getTracks().forEach(t=>t.stop());micStream=null;mediaRecorder=null;$('micState').textContent='Aufnahme fertig! Hör sie Dir an oder nimm sie neu auf.';updateMicControls()};
+  mediaRecorder.start();
+  const hasBacking=startMicBackingPlayback();
+  $('micState').textContent=hasBacking?'🔴 Aufnahme läuft – Du hörst die vorhandenen Spuren als Begleitung (max. 5 Sekunden).':'🔴 Aufnahme läuft – noch keine Begleitspuren vorhanden (max. 5 Sekunden).';
+  updateMicControls();micStopTimer=setTimeout(()=>endMicRecording(),5000);
+ }catch(e){
+  stopMicBackingPlayback();
+  const messages={
+   NotAllowedError:'Chrome oder Android hat den Mikrofonzugriff blockiert. Prüfe die Website-Berechtigung in Chrome UND die Android-Berechtigung für die Chrome-App (Mikrofon: Zulassen).',
+   PermissionDeniedError:'Der Mikrofonzugriff wurde verweigert. Prüfe die Website-Berechtigung in Chrome und die Android-App-Berechtigung.',
+   NotFoundError:'Es wurde kein Mikrofon gefunden.',
+   NotReadableError:'Das Mikrofon ist möglicherweise bereits durch eine andere App belegt. Schließe diese App und versuche es erneut.',
+   OverconstrainedError:'Das Mikrofon unterstützt die angeforderten Einstellungen nicht. Prüfe die Geräteauswahl.',
+   SecurityError:'Chrome erlaubt den Mikrofonzugriff für diese Seite aus Sicherheitsgründen nicht. Verwende HTTPS.',
+   AbortError:'Der Mikrofonstart wurde vom Gerät abgebrochen. Bitte versuche es erneut.'
+  };
+  $('micState').textContent=messages[e.name]||`${e.name||'Fehler'}: ${e.message||'Mikrofon konnte nicht gestartet werden.'}`;
+  console.warn('Mikrofonaufnahme fehlgeschlagen:',e.name,e.message,e);
+  micStream?.getTracks().forEach(t=>t.stop());micStream=null;mediaRecorder=null;updateMicControls();
+ }
+}
+function endMicRecording(){if(micStopTimer){clearTimeout(micStopTimer);micStopTimer=null}stopMicBackingPlayback();if(mediaRecorder&&mediaRecorder.state==='recording')mediaRecorder.stop()}
+function previewPending(){if(!pendingUrl)return;const a=new Audio(pendingUrl);a.play().catch(()=>{$('micState').textContent='Wiedergabe nicht möglich. Bitte versuche es erneut.'})}
+async function acceptPending(){if(!pendingBlob||selectedOwnPad===null)return;try{await saveOwnSound(selectedOwnPad,pendingBlob,$('micLabel').value);pendingBlob=null;if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}refreshPads();$('micState').textContent='Gespeichert! Diese Taste spielt jetzt Deinen eigenen Klang.';updateMicControls()}catch(e){$('micState').textContent='Speichern im Browser war leider nicht möglich.'}}
+
+const decodedSoundfontSamples={};
+function noteNumber(note){
+ const m=/^([A-G])(#?)(-?\\d+)$/.exec(note);
+ if(!m)return 60;
+ const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ return (Number(m[3])+1)*12+semis[m[1]]+(m[2]?1:0);
+}
+async function loadInstrument(inst){
+ if(soundfonts[inst])return soundfonts[inst];
+ if(loadingSounds[inst])return loadingSounds[inst];
+ loadingSounds[inst]=(async()=>{
+  const name=soundfontNames[inst], bank=window.MIDI?.Soundfont?.[name];
+  if(!bank)throw new Error('Lokaler Instrumentklang fehlt: '+name);
+  const c=audio(), keys=Object.keys(bank).filter(k=>/^[A-G]#?-?\\d+$/.test(k));
+  if(!keys.length)throw new Error('Keine Samples für '+name);
+  const entries=keys.map(key=>({key,num:noteNumber(key)})).sort((a,b)=>a.num-b.num);
+  const decoded={};
+  async function getBuffer(key){
+   if(decoded[key])return decoded[key];
+   if(decodedSoundfontSamples[name+'|'+key])return decodedSoundfontSamples[name+'|'+key];
+   const uri=bank[key], comma=uri.indexOf(',');
+   const binary=atob(uri.slice(comma+1)), bytes=new Uint8Array(binary.length);
+   for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);
+   const promise=c.decodeAudioData(bytes.buffer);
+   decodedSoundfontSamples[name+'|'+key]=promise;
+   const buffer=await promise;decoded[key]=buffer;return buffer;
+  }
+  return {
+   play(note,when,opts={}){
+    const target=noteNumber(note);
+    let chosen=entries[0];
+    for(const entry of entries){if(Math.abs(entry.num-target)<Math.abs(chosen.num-target))chosen=entry;}
+    getBuffer(chosen.key).then(buffer=>{
+     const source=c.createBufferSource(),gainNode=c.createGain();
+     source.buffer=buffer;
+     source.playbackRate.value=Math.pow(2,(target-chosen.num)/12);
+     gainNode.gain.value=opts.gain??1;
+     source.connect(gainNode);gainNode.connect(master);
+     const start=Math.max(c.currentTime,when||c.currentTime);
+     source.start(start);
+     if(opts.duration)source.stop(start+opts.duration);
+    }).catch(err=>{console.warn('Lokales Sample konnte nicht dekodiert werden:',name,chosen.key,err);});
+   }
+  };
+ })();
+ try{return await loadingSounds[inst]}finally{delete loadingSounds[inst]}
+}
+function isAudible(inst){return !mutedTracks.has(inst)&&(!soloTracks.size||soloTracks.has(inst))}
+async function warmInstrument(inst){
+ $('status').textContent=inst+': Instrumentklänge werden geladen …';
+ try{await loadInstrument(inst);$('status').textContent=inst+': Sample-Klang bereit'}
+ catch(err){console.warn('Soundfont konnte nicht geladen werden:',inst,err);$('status').textContent=inst+': Lokaler Sample nicht erreichbar (Ersatzklang aktiv)'}
+}
+$('volume').addEventListener('input',e=>{if(master)master.gain.value=+e.target.value});
+function playTone(i,duration=.34,inst=current){
+ if(!isAudible(inst))return;
+ if(inst==='Schlagzeug'){playDrum(i);return}
+ if(inst==='Animaux'){playAnimal(i);return}
+ if(inst==='Stimme'&&ownSounds.has(i)){playOwnSound(i,duration);return}
+ const c=audio();
+ loadInstrument(inst).then(player=>{
+  const note=({Xylophon:['C5','D5','E5','F5','G5','A5','B5'],Klavier:['C4','D4','E4','F4','G4','A4','B4'],Gitarre:['C3','D3','E3','F3','G3','A3','B3'],Trompete:['C4','D4','E4','F4','G4','A4','B4'],Blockflöte:['C5','D5','E5','F5','G5','A5','B5'],Stimme:['C4','D4','E4','F4','G4','A4','B4'],Bass:['C2','D2','E2','F2','G2','A2','B2'],Geige:['C4','D4','E4','F4','G4','A4','B4'],Cello:['C3','D3','E3','F3','G3','A3','B3'],Synthesizer:['C4','D4','E4','F4','G4','A4','B4']}[inst]||['C4','D4','E4','F4','G4','A4','B4'])[i];
+  player.play(note,c.currentTime,{duration:Math.max(.08,duration),gain:1});
+ }).catch(err=>{console.warn('Sample-Wiedergabe fehlgeschlagen:',inst,err);fallback(i,duration,inst)});
+}
+function fallback(i,duration,inst){const c=audio(),freq=noteSets[inst][1][i],now=c.currentTime,gain=c.createGain();gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.20,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);gain.connect(master);const o=c.createOscillator();o.type=inst==='Trompete'?'sawtooth':inst==='Gitarre'?'triangle':'sine';o.frequency.value=freq;o.connect(gain);o.start(now);o.stop(now+duration)}
+function refreshPads(){
+ const set=noteSets[current],count=current==='Schlagzeug'?5:7,keys=['A','S','D','F','G','H','J'],symbols=['♪','♫','♪','♫','♪','♫','♪'];
+ const root=$('pads');root.classList.toggle('drums',current==='Schlagzeug');root.innerHTML='';
+ for(let i=0;i<count;i++){const p=document.createElement('button');p.className='pad p'+(i%7+1);p.style.background=`linear-gradient(145deg,${palettes[i]}dd,${palettes[i]})`;p.dataset.i=i;p.innerHTML='<span class="symbol"></span><span class="note"></span><span class="hint"></span>';p.querySelector('.note').textContent=current==='Animaux'?animalNames[uiLanguage][i]:current==='Stimme'?(ownSounds.get(i)?.label||('Taste '+(i+1))):set[0][i];p.querySelector('.symbol').textContent=current==='Animaux'?animalEmojis[i]:current==='Schlagzeug'?['●','✦','〰','●','✹'][i]:symbols[i];p.querySelector('.hint').textContent='Taste '+keys[i];if(current==='Stimme'&&ownSounds.has(i))p.classList.add('has-sample');if(current==='Stimme'&&ownMode==='edit'&&selectedOwnPad===i)p.classList.add('editing');p.addEventListener('click',()=>{if(current==='Stimme'&&ownMode==='edit'){selectedOwnPad=i;$('micLabel').value=ownSounds.get(i)?.label||'';$('micState').textContent='Taste ausgewählt. Jetzt aufnehmen oder den Namen ändern.';setOwnMode('edit');updateMicControls()}else hit(i)});root.appendChild(p)}
+}
+function hit(i){const p=document.querySelectorAll('.pad')[i];if(!p)return;p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),130);const duration=current==='Animaux'?animalDurations[i]:.34;playTone(i,duration,current);if(recording){const elapsed=Math.max(0,audio().currentTime-recordStart);events.push({t:elapsed%16,i,inst:current,d:duration});renderTracks()}}
+document.querySelectorAll('.instrument').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.inst;document.querySelectorAll('.instrument').forEach(x=>x.classList.toggle('active',x===b));refreshPads();$('status').textContent=current+' ausgewählt';if(current==='Schlagzeug'){$('status').textContent='Schlagzeug: Samples werden beim ersten Anschlag geladen'}else if(current==='Animaux')warmAnimalSounds();else warmInstrument(current)}));
+const keys=['a','s','d','f','g','h','j'];document.addEventListener('keydown',e=>{if(e.repeat||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const i=keys.indexOf(e.key.toLowerCase());if(i>=0&&i<document.querySelectorAll('.pad').length)hit(i)});
+$('record').addEventListener('click',()=>{recording=!recording;if(recording){selected=null;$('timeline').hidden=false;$('toggle').textContent='♫ Meine Musik　⌃';renderTracks();const started=startTransport({loop:true,allowEmpty:true});recordStart=audio().currentTime;$('record').textContent='■ Aufnahme beenden';$('play').classList.add('playing');$('play').textContent='▶ Spielt mit';$('status').textContent=events.length?'Aufnahme läuft – vorhandene Spuren spielen mit.':'Aufnahme läuft …';}else{const elapsed=Math.max(0,audio().currentTime-recordStart);stopTransport(false);updatePlayhead(elapsed%16);$('record').textContent='● Aufnehmen';$('play').classList.remove('playing');$('play').textContent='▶ Abspielen';$('status').textContent='Aufnahme gespeichert';renderTracks()}});
+function showTimeline(open){$('timeline').hidden=!open;$('toggle').textContent=open?'♫ Meine Musik　⌃':'♫ Meine Musik　⌄';if(open)renderTracks()}
+$('toggle').addEventListener('click',()=>showTimeline($('timeline').hidden));$('hide').addEventListener('click',()=>showTimeline(false));
+$('stop').addEventListener('click',()=>{recording=false;if(playTimer)clearInterval(playTimer);playTimer=null;stopTransport(true);$('record').textContent='● Aufnehmen';$('play').classList.remove('playing');$('play').textContent='▶ Abspielen';$('status').textContent='Gestoppt';renderTracks()});
+$('play').addEventListener('click',()=>{if(recording){$('status').textContent='Die Begleitung läuft bereits während der Aufnahme.';return}if(!events.length){$('status').textContent='Nimm zuerst ein paar Töne auf!';return}const started=startTransport({loop:false,onFinish:()=>{$('status').textContent='Fertig gespielt ✨';$('play').classList.remove('playing');$('play').textContent='▶ Abspielen'}});$('play').classList.toggle('playing',started);$('play').textContent=started?'▶ Spielt':'▶ Abspielen';$('status').textContent=started?'Deine Musik spielt …':'Keine hörbaren Spuren – prüfe Stumm- und Solo-Einstellungen.'});
+
+function audioBufferToWav(buffer){
+ const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length,rate=buffer.sampleRate,bits=16,blockAlign=channels*bits/8;
+ const out=new ArrayBuffer(44+frames*blockAlign),view=new DataView(out);
+ const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i))};
+ write(0,'RIFF');view.setUint32(4,36+frames*blockAlign,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,rate,true);view.setUint32(28,rate*blockAlign,true);view.setUint16(32,blockAlign,true);view.setUint16(34,bits,true);write(36,'data');view.setUint32(40,frames*blockAlign,true);
+ const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));let pos=44;
+ for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){const sample=Math.max(-1,Math.min(1,data[ch][i]));view.setInt16(pos,sample<0?sample*32768:sample*32767,true);pos+=2}
+ return new Blob([out],{type:'audio/wav'});
+}
+function audioBufferToMp3(buffer){
+ const channels=Math.min(2,buffer.numberOfChannels),encoder=new lamejs.Mp3Encoder(channels,buffer.sampleRate,192),left=buffer.getChannelData(0),right=channels===2?buffer.getChannelData(1):null,chunkSize=1152,parts=[];
+ const toInt16=(data,start,end)=>{const out=new Int16Array(end-start);for(let i=start;i<end;i++){const v=Math.max(-1,Math.min(1,data[i]));out[i-start]=v<0?v*32768:v*32767}return out};
+ for(let i=0;i<buffer.length;i+=chunkSize){const end=Math.min(i+chunkSize,buffer.length),l=toInt16(left,i,end),r=right?toInt16(right,i,end):undefined;const encoded=right?encoder.encodeBuffer(l,r):encoder.encodeBuffer(l);if(encoded.length)parts.push(encoded)}
+ const tail=encoder.flush();if(tail.length)parts.push(tail);return new Blob(parts,{type:'audio/mpeg'});
+}
+
+async function exportSong(){
+ if(!events.length){$('status').textContent='Nimm zuerst ein paar Töne auf!';return}
+ if(typeof MediaRecorder==='undefined'){ $('status').textContent='Audio-Export wird von diesem Browser leider nicht unterstützt.';return }
+ const button=$('export');button.disabled=true;
+ try{
+  const c=audio();await c.resume();
+  $('status').textContent='Instrumente werden für den Export vorbereitet …';
+  const audibleEvents=events.filter(ev=>isAudible(ev.inst));
+  const preparations=[...new Set(audibleEvents.map(ev=>ev.inst))].map(async inst=>{
+   if(inst==='Schlagzeug')return Promise.all(audibleEvents.filter(ev=>ev.inst===inst).map(ev=>loadDrumSample(drumNames[ev.i]).catch(()=>null)));
+   if(inst==='Animaux')return Promise.all(audibleEvents.filter(ev=>ev.inst===inst).map(ev=>loadAnimalSample(ev.i).catch(()=>null)));
+   if(inst==='Stimme')return Promise.all(audibleEvents.filter(ev=>ev.inst===inst).map(ev=>ownBuffer(ev.i).catch(()=>null)));
+   return loadInstrument(inst).catch(()=>null);
+  });
+  await Promise.all(preparations);
+  if(!audibleEvents.length){$('status').textContent='Keine hörbaren Töne zum Exportieren. Prüfe Stumm- und Solo-Einstellungen.';button.disabled=false;return}
+  // Alle hörbaren Spuren und die aktuelle Lautstärke werden über den Master-Ausgang aufgenommen.
+  if(!window.songExportDestination){window.songExportDestination=c.createMediaStreamDestination();master.connect(window.songExportDestination)}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+  const recorder=new MediaRecorder(window.songExportDestination.stream,mime?{mimeType:mime}:undefined);
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onerror=()=>{$('status').textContent='Beim Export ist ein Fehler aufgetreten.';button.disabled=false};
+  recorder.onstop=async()=>{
+   try{
+    const sourceType=recorder.mimeType||mime||'audio/webm';
+    const sourceBlob=new Blob(chunks,{type:sourceType});
+    const format=$('exportFormat').value;
+    $('status').textContent=format==='mp3'?'MP3 wird erstellt …':'WAV wird erstellt …';
+    const decoded=await c.decodeAudioData(await sourceBlob.arrayBuffer());
+    let outputBlob,ext;
+    if(format==='wav'){outputBlob=audioBufferToWav(decoded);ext='wav'}
+    else{if(!window.lamejs?.Mp3Encoder)throw new Error('MP3-Encoder konnte nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.');outputBlob=audioBufferToMp3(decoded);ext='mp3'}
+    const rawName=window.prompt('Wie soll dein Song heißen?','Mein erster Song');
+    if(rawName!==null){
+     const safeName=rawName.trim().replace(/[\\/:*?"<>|]+/g,'-').slice(0,60)||'Mein Song';
+     const url=URL.createObjectURL(outputBlob),a=document.createElement('a');a.href=url;a.download=safeName+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+     $('status').textContent='Song exportiert: '+safeName+'.'+ext;
+    }else{$('status').textContent='Export abgebrochen.'}
+   }catch(err){console.warn('Audio-Konvertierung fehlgeschlagen:',err);$('status').textContent=err.message||'Die Audiodatei konnte nicht erstellt werden.'}
+   button.disabled=false;
+  };
+  recorder.start();
+  const started=startTransport({loop:false,onFinish:()=>{if(recorder.state==='recording')recorder.stop()}});
+  if(!started){if(recorder.state==='recording')recorder.stop();$('status').textContent='Keine hörbaren Töne zum Exportieren. Prüfe Stumm- und Solo-Einstellungen.';return}
+  $('status').textContent='Song wird in Echtzeit aufgenommen …';
+ }catch(err){console.warn('Song-Export fehlgeschlagen:',err);$('status').textContent='Export fehlgeschlagen. Bitte versuche es erneut.';button.disabled=false}
+}
+
+const instrumentNames=[['Klavier','🎹 Klavier',true],['Gitarre','🎸 Gitarre',true],['Animaux','🐾 Tiergeräusche',true],['Xylophon','🪇 Xylophon',false],['Schlagzeug','🥁 Schlagzeug',true],['Trompete','🎺 Trompete',true],['Blockflöte','🪈 Blockflöte',true],['Stimme','🎤 Eigener Klang',true],['Bass','🎸 Bass',false],['Geige','🎻 Geige',false],['Cello','🎻 Cello',false],['Synthesizer','🎛️ Synthesizer',false]];
+function applyPalette(name){palettes=[...(colorPalettes[name]||colorPalettes.classic)];document.querySelectorAll('.pad').forEach((pad,i)=>{pad.style.background=`linear-gradient(145deg,${palettes[i%7]}dd,${palettes[i%7]})`});renderTracks()}
+function applyInstrumentVisibility(){
+ const visible=[...document.querySelectorAll('#instrumentOptions input:checked')].map(x=>x.value);
+ document.querySelectorAll('.instrument').forEach(b=>{b.hidden=!visible.includes(b.dataset.inst)});
+ if(!visible.includes(current)){const next=visible[0];if(next){current=next;document.querySelectorAll('.instrument').forEach(b=>b.classList.toggle('active',b.dataset.inst===current));refreshPads();$('micPanel').classList.toggle('visible',current==='Stimme')}}
+}
+function buildInstrumentOptions(){
+ const root=$('instrumentOptions');root.innerHTML='';
+ instrumentNames.forEach(([value,label,defaultVisible])=>{const wrap=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=value;check.checked=defaultVisible;check.addEventListener('change',applyInstrumentVisibility);wrap.append(check,document.createTextNode(label));root.appendChild(wrap)});
+}
+function setHelpLanguage(lang){$('helpGerman').hidden=lang!=='de';$('helpFrench').hidden=lang!=='fr';$('helpTitle').textContent=lang==='fr'?'❔ Aide · Comment utiliser OpenKidsStudio':'❔ Hilfe · So funktioniert OpenKidsStudio';$('helpBtn').title=lang==='fr'?'Aide':'Hilfe';$('helpBtn').setAttribute('aria-label',$('helpBtn').title);$('closeHelp').setAttribute('aria-label',lang==='fr'?'Fermer':'Schließen');}
+$('helpBtn').addEventListener('click',()=>{$('helpOverlay').hidden=false;$('closeHelp').focus()});
+$('closeHelp').addEventListener('click',()=>{$('helpOverlay').hidden=true;$('helpBtn').focus()});
+$('helpOverlay').addEventListener('click',e=>{if(e.target===$('helpOverlay'))$('helpOverlay').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('helpOverlay').hidden){$('helpOverlay').hidden=true;$('helpBtn').focus()}});
+$('settingsBtn').addEventListener('click',()=>{const panel=$('settingsPanel'),open=panel.hidden;panel.hidden=!open;$('settingsBtn').setAttribute('aria-expanded',String(open))});
+$('closeSettings').addEventListener('click',()=>{$('settingsPanel').hidden=true;$('settingsBtn').setAttribute('aria-expanded','false')});
+$('colorTheme').addEventListener('change',e=>applyPalette(e.target.value));
+$('lightMode').addEventListener('change',e=>document.body.classList.toggle('dark',e.target.value==='dark'));
+$('synthSound').addEventListener('change',e=>{selectedSynth=e.target.value;soundfontNames.Synthesizer=selectedSynth;delete soundfonts.Synthesizer;delete loadingSounds.Synthesizer;$('status').textContent='Synthesizer-Klang: '+(synthPresets[selectedSynth]||'geändert')+' – bereit beim nächsten Ton.'});
+buildInstrumentOptions();
+$('export').addEventListener('click',exportSong);
+function renderTracks(){
+ const root=$('tracks');root.innerHTML='';
+ const insts=[...new Set(events.map(e=>e.inst))];
+ if(!insts.length){root.innerHTML='<div class="empty">Hier erscheinen deine Töne, sobald du aufnimmst.</div>';return}
+ const labels={Animaux:'🐾 Tiergeräusche',Klavier:'🎹 Klavier',Gitarre:'🎸 Gitarre',Xylophon:'🪇 Xylophon',Schlagzeug:'🥁 Schlagzeug',Trompete:'🎺 Trompete',Blockflöte:'🪈 Blockflöte',Stimme:'🎤 Eigener Klang',Bass:'🎸 Bass',Geige:'🎻 Geige',Cello:'𝄢 Cello',Synthesizer:'🎛️ Synthesizer'};
+ insts.forEach((inst,trackIndex)=>{
+  const row=document.createElement('div');row.className='track'+(mutedTracks.has(inst)?' muted':'')+(soloTracks.has(inst)?' soloed':'');
+  const label=document.createElement('div');label.className='trackname';
+  const stripe=palettes[trackIndex%palettes.length];row.style.setProperty('--track-color',stripe);row.style.setProperty('--track-bg',stripe+'20');row.style.setProperty('--lane-bg',stripe+'0c');
+  const name=document.createElement('span');name.className='tracklabel';name.textContent=labels[inst]||inst;label.appendChild(name);
+  const mute=document.createElement('button');mute.className='track-action'+(mutedTracks.has(inst)?' active':'');mute.textContent=mutedTracks.has(inst)?'🔇':'🔊';mute.title=mutedTracks.has(inst)?'Stummschaltung aufheben':'Spur stummschalten';mute.setAttribute('aria-label',mute.title);mute.setAttribute('aria-pressed',String(mutedTracks.has(inst)));mute.addEventListener('click',()=>{mutedTracks.has(inst)?mutedTracks.delete(inst):mutedTracks.add(inst);renderTracks()});
+  const solo=document.createElement('button');solo.className='track-action'+(soloTracks.has(inst)?' active':'');solo.textContent='🎧';solo.title=soloTracks.has(inst)?'Solo ausschalten':'Nur diese Spur abspielen';solo.setAttribute('aria-label',solo.title);solo.setAttribute('aria-pressed',String(soloTracks.has(inst)));solo.addEventListener('click',()=>{soloTracks.has(inst)?soloTracks.delete(inst):soloTracks.add(inst);renderTracks()});
+  label.append(mute,solo);
+  const lane=document.createElement('div');lane.className='lane';
+  events.forEach((ev,n)=>{
+   if(ev.inst!==inst)return;
+   const block=document.createElement('div');block.className='note'+(selected===n?' selected':'');
+   block.style.left=(ev.t/16*100)+'%';block.style.width=Math.max(2.5,ev.d/16*100)+'%';block.style.background=palettes[ev.i];block.title=(inst==='Animaux'?animalNames[uiLanguage][ev.i]:noteSets[inst][0][ev.i])+' – '+ev.d.toFixed(1)+' s';
+   const handle=document.createElement('div');handle.className='note-handle';handle.title='Ziehen, um den Ton zu verlängern oder zu verkürzen';block.appendChild(handle);
+   block.addEventListener('click',e=>{if(e.target===handle)return;selected=n;renderTracks()});
+   block.addEventListener('pointerdown',e=>{
+    if(e.target===handle)return;
+    e.preventDefault();selected=n;const x=e.clientX,y=e.clientY,orig=ev.t;block.setPointerCapture(e.pointerId);
+    const move=mv=>{const dx=(mv.clientX-x)/lane.clientWidth*16,dy=mv.clientY-y;ev.t=Math.max(0,Math.min(15.8,orig+dx));if(Math.abs(dy)>18)ev.i=Math.max(0,Math.min(noteSets[inst][0].length-1,ev.i+(dy<0?1:-1)));block.style.left=(ev.t/16*100)+'%';block.style.background=palettes[ev.i]};
+    const up=()=>{block.removeEventListener('pointermove',move);block.removeEventListener('pointerup',up);renderTracks()};
+    block.addEventListener('pointermove',move);block.addEventListener('pointerup',up);
+   });
+   handle.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();selected=n;handle.setPointerCapture(e.pointerId);const x=e.clientX,original=ev.d;
+    const move=mv=>{const dx=(mv.clientX-x)/lane.clientWidth*16;ev.d=Math.max(.12,Math.min(16-ev.t,original+dx));block.style.width=Math.max(2.5,ev.d/16*100)+'%';block.title=(inst==='Animaux'?animalNames[uiLanguage][ev.i]:noteSets[inst][0][ev.i])+' – '+ev.d.toFixed(1)+' s'};
+    const up=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',up);renderTracks()};
+    handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',up);
+   });
+   lane.appendChild(block);
+  });
+  const playhead=document.createElement('div');playhead.className='playhead';lane.appendChild(playhead);
+  row.append(label,lane);root.appendChild(row);
+ });
+}
+function alter(delta){if(selected===null||!events[selected])return;events[selected].i=Math.max(0,Math.min(noteSets[events[selected].inst][0].length-1,events[selected].i+delta));renderTracks()}
+$('up').addEventListener('click',()=>alter(1));$('down').addEventListener('click',()=>alter(-1));$('delete').addEventListener('click',()=>{if(selected!==null){events.splice(selected,1);selected=null;renderTracks()}});$('clear').addEventListener('click',()=>{events=[];selected=null;renderTracks();$('status').textContent='Spur geleert'});
+$('playMode').addEventListener('click',()=>{setOwnMode('play');$('micState').textContent='Spiele Deine gespeicherten Klänge über die sieben farbigen Tasten.'});
+$('editMode').addEventListener('click',()=>{setOwnMode('edit');$('micState').textContent='Wähle oben eine Taste aus, die Du bespielen möchtest.'});
+$('micRecord').addEventListener('click',beginMicRecording);$('micStop').addEventListener('click',endMicRecording);$('micPreview').addEventListener('click',previewPending);$('micSave').addEventListener('click',acceptPending);$('micAgain').addEventListener('click',()=>{pendingBlob=null;if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}$('micState').textContent='Bereit für eine neue Aufnahme.';updateMicControls()});$('micLabel').addEventListener('change',async()=>{if(ownSounds.has(selectedOwnPad)){const item=ownSounds.get(selectedOwnPad);await saveOwnSound(selectedOwnPad,item.blob,$('micLabel').value);refreshPads();updateMicControls()}});$('micDelete').addEventListener('click',async()=>{if(selectedOwnPad!==null){await deleteOwnSound(selectedOwnPad);refreshPads();$('micState').textContent='Klang gelöscht.';updateMicControls()}});
+const instrumentObserver=()=>{$('micPanel').classList.toggle('visible',current==='Stimme');if(current==='Stimme'){setOwnMode(ownMode);$('micState').textContent=ownMode==='edit'?'Wähle eine Taste aus.':'Spiele Deine eigenen Klänge.'}};document.querySelectorAll('.instrument').forEach(b=>b.addEventListener('click',instrumentObserver));
+refreshPads();loadOwnSounds().then(()=>{setOwnMode('play');});
+
+// Interface bilingue : français par défaut, allemand disponible dans les réglages.
+const translations={
+'Drück eine Taste und mach deine eigene Musik!':'Appuie sur une touche et crée ta propre musique !','Langue / Sprache':'Sprache','Langue':'Sprache',
+'Einstellungen':'Paramètres','Schließen ✕':'Fermer ✕','Song exportieren':'Exporter la musique','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.',
+'Dateiformat':'Format du fichier','MP3 – klein & kompatibel':'MP3 – léger et compatible','WAV – unkomprimiert':'WAV – non compressé','⬇ Song exportieren':'⬇ Exporter la musique',
+'Aussehen':'Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Pastell':'Pastel','Kräftig':'Vives','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit',
+'Instrumente':'Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.',
+'Sägezahn – kräftig':'Dent de scie – puissant','Rechteck – Retro':'Carré – rétro','Calliope – verspielt':'Calliope – ludique','Charang – rockig':'Charang – rock','Warm Pad – weich':'Nappe chaude – douce','Poly-Synth – breit':'Poly-synthé – ample','Sci-Fi – futuristisch':'Sci-fi – futuriste',
+'🎛️ Synthesizer-Klang':'🎛️ Son du synthétiseur','Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.':'Tu peux changer le son ici, sans encombrer l’espace de jeu.',
+'Klavier':'Piano','Gitarre':'Guitare','Animaux':'Animaux','Tiergeräusche':'Sons des animaux','🐾 Tiergeräusche':'🐾 Sons des animaux','Xylophon':'Xylophone','Schlagzeug':'Batterie','Trompete':'Trompette','Blockflöte':'Flûte à bec','Eigener Klang':'Mes sons','Bass':'Basse','Geige':'Violon','Cello':'Violoncelle','Synthesizer':'Synthétiseur','🎹 Klavier':'🎹 Piano','🎸 Gitarre':'🎸 Guitare','🪇 Xylophon':'🪇 Xylophone','🥁 Schlagzeug':'🥁 Batterie','🎺 Trompete':'🎺 Trompette','🪈 Blockflöte':'🪈 Flûte à bec','🎤 Eigener Klang':'🎤 Mes sons','🎸 Bass':'🎸 Basse','🎻 Geige':'🎻 Violon','𝄢 Cello':'𝄢 Violoncelle','🎛️ Synthesizer':'🎛️ Synthétiseur',
+'🎤 Meine eigenen Klänge':'🎤 Mes propres sons','▶ Spielen':'▶ Jouer','✎ Bearbeiten':'✎ Modifier',
+'Wähle „Bearbeiten“, tippe auf eine farbige Taste und nimm ein Geräusch auf. Du kannst es anhören und ihm einen Namen geben – der Name ist freiwillig.':'Choisis « Modifier », touche une touche colorée et enregistre un son. Tu peux l’écouter et lui donner un nom – c’est facultatif.',
+'Noch keine Taste ausgewählt':'Aucune touche sélectionnée','● Aufnahme starten':'● Démarrer l’enregistrement','■ Aufnahme beenden':'■ Arrêter l’enregistrement','▶ Anhören':'▶ Écouter','✓ Übernehmen':'✓ Valider','↻ Neu aufnehmen':'↻ Réenregistrer','Name (optional)':'Nom (facultatif)','Name des eigenen Klangs':'Nom de ton son','🗑 Klang löschen':'🗑 Supprimer le son',
+'Zum Starten wird beim ersten Aufnehmen nach Mikrofonzugriff gefragt.':'Lors du premier enregistrement, l’accès au microphone te sera demandé.',
+'● Aufnehmen':'● Enregistrer','▶ Abspielen':'▶ Lire','■ Stopp':'■ Stop','♫ Meine Musik　⌄':'♫ Ma musique　⌄','♫ Meine Musik　⌃':'♫ Ma musique　⌃','Bereit zum Spielen':'Prêt à jouer',
+'🎵 Meine Musik':'🎵 Ma musique','Ziehe die Töne nach links, rechts, oben oder unten.':'Fais glisser les notes à gauche, à droite, vers le haut ou vers le bas.','Einklappen　⌄':'Réduire　⌄',
+'↑ Ton höher':'↑ Note plus aiguë','↓ Ton tiefer':'↓ Note plus grave','🗑 Löschen':'🗑 Supprimer','Alles löschen':'Tout supprimer','🔇 Stumm · 🎧 Solo · Einen Ton anklicken, um ihn auszuwählen.':'🔇 Muet · 🎧 Solo · Clique sur une note pour la sélectionner.',
+'OpenKidsStudio – Musik für große Ideen ✨ · Schlagzeug-Samples: Pearl Master Studio (CC BY 3.0)':'OpenKidsStudio – de grandes idées en musique ✨ · Échantillons de batterie : Pearl Master Studio (CC BY 3.0)',
+'Noch keine Taste ausgewählt':'Aucune touche sélectionnée','Aufnahme fertig! Hör sie Dir an oder nimm sie neu auf.':'Enregistrement terminé ! Écoute-le ou recommence.','Taste ausgewählt. Jetzt aufnehmen oder den Namen ändern.':'Touche sélectionnée. Enregistre un son ou modifie son nom.',
+'Wiedergabe nicht möglich. Bitte versuche es erneut.':'Lecture impossible. Réessaie.','Gespeichert! Diese Taste spielt jetzt Deinen eigenen Klang.':'Enregistré ! Cette touche joue maintenant ton propre son.','Speichern im Browser war leider nicht möglich.':'Impossible d’enregistrer dans le navigateur.','Stimme':'Mes sons',
+'Tieraufnahmen (kurze Ausschnitte):':'Enregistrements animaliers (extraits courts) :','Tiergeräusche werden geladen …':'Chargement des cris des animaux…','Tiergeräusche sind bereit!':'Les cris des animaux sont prêts !','Einige Tierklänge werden erst beim ersten Anschlag geladen.':'Certains sons seront chargés au premier appui.','Instrumentklänge werden geladen …':'Chargement des sons des instruments…','Sample-Klang bereit':'Échantillon prêt','Lokaler Sample nicht erreichbar (Ersatzklang aktiv)':'Échantillon en ligne indisponible (son de remplacement actif)',
+'ausgewählt':'sélectionné','Samples werden beim ersten Anschlag geladen':'Les échantillons seront chargés au premier appui',
+'Hier erscheinen deine Töne, sobald du aufnimmst.':'Tes notes apparaîtront ici dès que tu auras enregistré.',
+'Stumm':'Muet','Stummschaltung aufheben':'Réactiver le son','Spur stummschalten':'Couper cette piste','Solo ausschalten':'Désactiver le solo','Nur diese Spur abspielen':'Lire uniquement cette piste','Ziehen, um den Ton zu verlängern oder zu verkürzen':'Fais glisser pour allonger ou raccourcir la note',
+'Spur geleert':'Piste vidée','Spiele Deine gespeicherten Klänge über die sieben farbigen Tasten.':'Joue tes sons enregistrés avec les sept touches colorées.','Wähle oben eine Taste aus, die Du bespielen möchtest.':'Choisis ci-dessus une touche à laquelle tu veux attribuer un son.','Bereit für eine neue Aufnahme.':'Prêt pour un nouvel enregistrement.','Klang gelöscht.':'Son supprimé.','Wähle eine Taste aus.':'Choisis une touche.','Spiele Deine eigenen Klänge.':'Joue tes propres sons.',
+'Keine hörbaren Töne zum Exportieren. Prüfe Stumm- und Solo-Einstellungen.':'Aucun son audible à exporter. Vérifie les réglages Muet et Solo.','Nimm zuerst ein paar Töne auf!':'Enregistre d’abord quelques notes !','Audio-Export wird von diesem Browser leider nicht unterstützt.':'L’export audio n’est pas pris en charge par ce navigateur.','Instrumente werden für den Export vorbereitet …':'Préparation des instruments pour l’export…','Beim Export ist ein Fehler aufgetreten.':'Une erreur est survenue pendant l’export.','MP3 wird erstellt …':'Création du MP3…','WAV wird erstellt …':'Création du WAV…','Export abgebrochen.':'Export annulé.','Die Audiodatei konnte nicht erstellt werden.':'Impossible de créer le fichier audio.','Song wird in Echtzeit aufgenommen …':'Enregistrement de la musique en temps réel…','Export fehlgeschlagen. Bitte versuche es erneut.':'Échec de l’export. Réessaie.','Song exportiert:':'Musique exportée :','Fertig gespielt ✨':'Lecture terminée ✨','Gestoppt':'Arrêté','Deine Musik spielt …':'Ta musique est en cours de lecture…','Keine hörbaren Spuren – prüfe Stumm- und Solo-Einstellungen.':'Aucune piste audible – vérifie les réglages Muet et Solo.','Die Begleitung läuft bereits während der Aufnahme.':'L’accompagnement joue déjà pendant l’enregistrement.','Aufnahme läuft – vorhandene Spuren spielen mit.':'Enregistrement en cours – les pistes existantes jouent aussi.','Aufnahme läuft …':'Enregistrement en cours…','Aufnahme gespeichert':'Enregistrement sauvegardé',
+'Synthesizer-Klang:':'Son du synthétiseur :','geändert':'modifié',' – bereit beim nächsten Ton.':' – prêt à la prochaine note.',
+'Fehler':'Erreur','Mikrofon konnte nicht gestartet werden.':'Impossible de démarrer le microphone.','Chrome oder Android hat den Mikrofonzugriff blockiert.':'Chrome ou Android a bloqué l’accès au microphone.'
+};
+const instrumentFr={Animaux:'Sons des animaux',Klavier:'Piano',Gitarre:'Guitare',Xylophon:'Xylophone',Schlagzeug:'Batterie',Trompete:'Trompette',Blockflöte:'Flûte à bec',Stimme:'Mes sons',Bass:'Basse',Geige:'Violon',Cello:'Violoncelle',Synthesizer:'Synthétiseur'};
+const synthFr={lead_2_sawtooth:'Dent de scie – puissant et électronique',lead_1_square:'Carré – rétro et ludique',lead_3_calliope:'Calliope – clair et fantaisiste',lead_5_charang:'Charang – rock et marqué',pad_2_warm:'Nappe chaude – douce et aérienne',pad_3_polysynth:'Poly-synthé – ample et brillant',fx_8_scifi:'Sci-fi – effets futuristes'};
+let uiLanguage='fr';
+function localizeText(value){
+ if(uiLanguage==='de'){const back=Object.entries(translations).find(([de,fr])=>fr===value);return back?back[0]:value;}
+ if(translations[value])return translations[value];
+ let out=value;
+ // Texte dynamique construit à partir de plusieurs morceaux.
+ out=out.replace(/^(Animaux|Klavier|Gitarre|Xylophon|Schlagzeug|Trompete|Blockflöte|Stimme|Bass|Geige|Cello|Synthesizer):/,(_,x)=>instrumentFr[x]+':');
+ out=out.replace(/^(Animaux|Klavier|Gitarre|Xylophon|Schlagzeug|Trompete|Blockflöte|Stimme|Bass|Geige|Cello|Synthesizer) ausgewählt$/,(_,x)=>instrumentFr[x]+' sélectionné');
+ out=out.replace('Instrumentklänge werden geladen …','chargement des sons authentiques des instruments…').replace('Sample-Klang bereit','Échantillon prêt').replace('Lokaler Sample nicht erreichbar (Ersatzklang aktiv)','Échantillon en ligne indisponible (son de remplacement actif)');
+ out=out.replace('Aufnahme läuft – vorhandene Spuren spielen mit.','Enregistrement en cours – les pistes existantes jouent aussi.').replace('Aufnahme läuft …','Enregistrement en cours…');
+ out=out.replace('Song exportiert:','Musique exportée :').replace('Taste ','Touche ').replace(' s',' s');
+ out=out.replace(' – bereit beim nächsten Ton.',' – prêt à la prochaine note.');
+ return out;
+}
+function applyLanguage(lang){uiLanguage=lang;document.documentElement.lang=lang;setHelpLanguage(lang);const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){const v=n.nodeValue.trim();if(!v)continue;const leading=n.nodeValue.match(/^\s*/)[0],trailing=n.nodeValue.match(/\s*$/)[0];n.nodeValue=leading+localizeText(v)+trailing;}
+ const attrMap={'title':true,'aria-label':true,'placeholder':true};document.querySelectorAll('*').forEach(el=>{for(const a of Object.keys(attrMap)){if(el.hasAttribute(a)){let v=el.getAttribute(a);if(lang==='fr')el.setAttribute(a,localizeText(v));else{const back=Object.entries(translations).find(([de,fr])=>fr===v);if(back)el.setAttribute(a,back[0]);}}}});
+ document.querySelectorAll('.instrument').forEach(b=>{const key=b.dataset.inst;const label=instrumentFr[key]||key;b.lastChild.nodeValue=' '+(lang==='fr'?label:key==='Stimme'?'Eigener Klang':key==='Animaux'?'Tiergeräusche':key);});
+ document.querySelectorAll('#instrumentOptions label').forEach(label=>{const input=label.querySelector('input');if(input){const names={Animaux:'Sons des animaux',Klavier:'Piano',Gitarre:'Guitare',Xylophon:'Xylophone',Schlagzeug:'Batterie',Trompete:'Trompette',Blockflöte:'Flûte à bec',Stimme:'Mes sons',Bass:'Basse',Geige:'Violon',Cello:'Violoncelle',Synthesizer:'Synthétiseur'};label.lastChild.textContent=lang==='fr'?names[input.value]+' ':(input.value==='Animaux'?'Tiergeräusche':input.value)+' ';}});
+ const synth=$('synthSound');if(synth)Array.from(synth.options).forEach(o=>{const de=({lead_2_sawtooth:'Sägezahn – kräftig',lead_1_square:'Rechteck – Retro',lead_3_calliope:'Calliope – verspielt',lead_5_charang:'Charang – rockig',pad_2_warm:'Warm Pad – weich',pad_3_polysynth:'Poly-Synth – breit',fx_8_scifi:'Sci-Fi – futuristisch'})[o.value];o.textContent=lang==='fr'?synthFr[o.value]:de;});
+ renderTracks();refreshPads();
+ document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(el=>['title','aria-label','placeholder'].forEach(a=>{if(el.hasAttribute(a))el.setAttribute(a,localizeText(el.getAttribute(a)));}));
+}
+$('languageSelect').addEventListener('change',e=>applyLanguage(e.target.value));
+// Les textes créés pendant l’utilisation (messages, pistes, boutons) suivent aussi la langue choisie.
+const languageObserver=new MutationObserver(records=>{
+ if(uiLanguage!=='fr')return;
+ for(const r of records){
+  if(r.type==='characterData'){
+   const v=r.target.nodeValue.trim();
+   const nv=localizeText(v); if(nv!==v)r.target.nodeValue=r.target.nodeValue.replace(v,nv);
+  } else {
+   r.addedNodes.forEach(node=>{
+    if(node.nodeType===Node.TEXT_NODE){
+     const v=node.nodeValue.trim(),nv=localizeText(v); if(nv!==v)node.nodeValue=node.nodeValue.replace(v,nv);
+    } else if(node.nodeType===Node.ELEMENT_NODE){
+     const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT); let t;
+     while((t=w.nextNode())){const v=t.nodeValue.trim(),nv=localizeText(v);if(nv!==v)t.nodeValue=t.nodeValue.replace(v,nv);}
+    }
+   });
+  }
+ }
+});
+languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+applyLanguage('fr');
+
+</script></body></html>

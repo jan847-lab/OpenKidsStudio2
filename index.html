@@ -701,4 +701,23 @@ const languageObserver=new MutationObserver(records=>{
 languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 applyLanguage('fr');
 
-</script></body></html>
+</script><script>
+// Offline-Unterstützung: Der Service Worker speichert App und Sounds beim ersten Online-Besuch.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(registration => {
+        console.info('OpenKidsStudio Offline-Modus registriert.', registration.scope);
+        if (registration.installing) {
+          registration.installing.addEventListener('statechange', event => {
+            if (event.target.state === 'installed' && navigator.serviceWorker.controller) {
+              console.info('OpenKidsStudio ist offline bereit.');
+            }
+          });
+        }
+      })
+      .catch(error => console.warn('Offline-Modus konnte nicht eingerichtet werden:', error));
+  });
+}
+</script>
+</body></html>

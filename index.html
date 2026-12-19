@@ -412,7 +412,7 @@ async function acceptPending(){if(!pendingBlob||selectedOwnPad===null)return;try
 
 const decodedSoundfontSamples={};
 function noteNumber(note){
- const m=/^([A-G])(#?)(-?\\d+)$/.exec(note);
+ const m=/^([A-G])(#?)(-?\d+)$/.exec(note);
  if(!m)return 60;
  const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
  return (Number(m[3])+1)*12+semis[m[1]]+(m[2]?1:0);
@@ -423,7 +423,7 @@ async function loadInstrument(inst){
  loadingSounds[inst]=(async()=>{
   const name=soundfontNames[inst], bank=window.MIDI?.Soundfont?.[name];
   if(!bank)throw new Error('Lokaler Instrumentklang fehlt: '+name);
-  const c=audio(), keys=Object.keys(bank).filter(k=>/^[A-G]#?-?\\d+$/.test(k));
+  const c=audio(), keys=Object.keys(bank).filter(k=>/^[A-G]#?-?\d+$/.test(k));
   if(!keys.length)throw new Error('Keine Samples für '+name);
   const entries=keys.map(key=>({key,num:noteNumber(key)})).sort((a,b)=>a.num-b.num);
   const decoded={};

@@ -163,8 +163,8 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
  <div class="settings-grid">
   <div class="setting-card">
    <strong>🌍 Sprache</strong>
-   <label class="setting-line" for="languageSelect">Langue
-    <select id="languageSelect" aria-label="Langue"><option value="fr" selected>Français</option><option value="de">Deutsch</option></select>
+   <label class="setting-line" for="languageSelect">Sprache
+    <select id="languageSelect" aria-label="Sprache"><option value="fr" selected>Français</option><option value="de">Deutsch</option></select>
    </label>
   </div>
   <div class="setting-card">
@@ -637,13 +637,13 @@ refreshPads();loadOwnSounds().then(()=>{setOwnMode('play');});
 
 // Interface bilingue : français par défaut, allemand disponible dans les réglages.
 const translations={
-'Drück eine Taste und mach deine eigene Musik!':'Appuie sur une touche et crée ta propre musique !','Langue / Sprache':'Sprache','Langue':'Sprache',
+'Drück eine Taste und mach deine eigene Musik!':'Appuie sur une touche et crée ta propre musique !','🌍 Sprache':'🌍 Langue','Sprache':'Langue',
 'Einstellungen':'Paramètres','Schließen ✕':'Fermer ✕','Song exportieren':'Exporter la musique','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.',
 'Dateiformat':'Format du fichier','MP3 – klein & kompatibel':'MP3 – léger et compatible','WAV – unkomprimiert':'WAV – non compressé','⬇ Song exportieren':'⬇ Exporter la musique',
 'Aussehen':'Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Pastell':'Pastel','Kräftig':'Vives','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit',
 'Instrumente':'Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.',
 'Sägezahn – kräftig':'Dent de scie – puissant','Rechteck – Retro':'Carré – rétro','Calliope – verspielt':'Calliope – ludique','Charang – rockig':'Charang – rock','Warm Pad – weich':'Nappe chaude – douce','Poly-Synth – breit':'Poly-synthé – ample','Sci-Fi – futuristisch':'Sci-fi – futuriste',
-'🎵 Song exportieren':'🎵 Exporter la chanson','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.','Dateiformat':'Format de fichier','⬇ Song exportieren':'⬇ Exporter la chanson','🎨 Aussehen':'🎨 Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Kräftig':'Vif','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit','🎹 Instrumente':'🎹 Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.','🌍 Langue / Sprache':'🌍 Langue','Langue':'Langue','Einklappen　⌃':'Réduire　⌃','Einklappen　⌄':'Réduire　⌄','Ausklappen　⌄':'Développer　⌄','🎛️ Synthesizer-Klang':'🎛️ Son du synthétiseur','Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.':'Tu peux changer le son ici, sans encombrer l’espace de jeu.',
+'🎵 Song exportieren':'🎵 Exporter la chanson','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.','Dateiformat':'Format de fichier','⬇ Song exportieren':'⬇ Exporter la chanson','🎨 Aussehen':'🎨 Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Kräftig':'Vif','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit','🎹 Instrumente':'🎹 Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.','🌍 Sprache':'🌍 Langue','Sprache':'Langue','Einklappen　⌃':'Réduire　⌃','Einklappen　⌄':'Réduire　⌄','Ausklappen　⌄':'Développer　⌄','🎛️ Synthesizer-Klang':'🎛️ Son du synthétiseur','Der Klang lässt sich hier wechseln – die Auswahl bleibt aus dem Spielbereich heraus.':'Tu peux changer le son ici, sans encombrer l’espace de jeu.',
 'Klavier':'Piano','Gitarre':'Guitare','Animaux':'Animaux','Tiergeräusche':'Sons des animaux','🐾 Tiergeräusche':'🐾 Sons des animaux','Xylophon':'Xylophone','Schlagzeug':'Batterie','Trompete':'Trompette','Blockflöte':'Flûte à bec','Eigener Klang':'Mes sons','Bass':'Basse','Geige':'Violon','Cello':'Violoncelle','Synthesizer':'Synthétiseur','🎹 Klavier':'🎹 Piano','🎸 Gitarre':'🎸 Guitare','🪇 Xylophon':'🪇 Xylophone','🥁 Schlagzeug':'🥁 Batterie','🎺 Trompete':'🎺 Trompette','🪈 Blockflöte':'🪈 Flûte à bec','🎤 Eigener Klang':'🎤 Mes sons','🎸 Bass':'🎸 Basse','🎻 Geige':'🎻 Violon','𝄢 Cello':'𝄢 Violoncelle','🎛️ Synthesizer':'🎛️ Synthétiseur',
 '🎤 Meine eigenen Klänge':'🎤 Mes propres sons','▶ Spielen':'▶ Jouer','✎ Bearbeiten':'✎ Modifier',
 'Wähle „Bearbeiten“, tippe auf eine farbige Taste und nimm ein Geräusch auf. Du kannst es anhören und ihm einen Namen geben – der Name ist freiwillig.':'Choisis « Modifier », touche une touche colorée et enregistre un son. Tu peux l’écouter et lui donner un nom – c’est facultatif.',

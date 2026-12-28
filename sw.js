@@ -1,5 +1,5 @@
 /* OpenKidsStudio – Offline-Cache für GitHub Pages */
-const CACHE_NAME = 'openkidsstudio-offline-v3';
+const CACHE_NAME = 'openkidsstudio-offline-v4';
 const APP_FILES = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const APP_FILES = [
   './icons/icon-512.png',
   './sounds/instrumente.js',
   './sounds/samples-and-export.js',
+  './libs/lame.min.js',
   './sounds/Elephant_trumpeting.mp3',
   './sounds/George_vuf_1996.ogg',
   './sounds/Herd_of_goats_bleating.ogg',
@@ -21,7 +22,6 @@ const APP_FILES = [
   './sounds/snare-01.wav',
   './sounds/tom-01.wav'
 ];
-
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -30,7 +30,6 @@ self.addEventListener('install', event => {
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
@@ -38,14 +37,12 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   // Only handle this app's own GitHub Pages origin and path.
   if (url.origin !== self.location.origin || !url.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
-
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -59,7 +56,6 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;

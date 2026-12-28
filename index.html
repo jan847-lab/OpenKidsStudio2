@@ -127,7 +127,9 @@ body.dark .mini{background:#42556d;color:#fff}
 .help-content h3{margin:17px 0 5px;font-size:16px}.help-content p,.help-content li{font-size:14px;line-height:1.5}.help-content ul{padding-left:22px;margin:6px 0}.help-tip{background:#edf7ff;border-radius:14px;padding:11px 14px;margin-top:14px;font-size:13px;line-height:1.5}
 body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}body.dark .help-close{background:#42556d;color:#fff}body.dark .help-tip{background:#344b63}
 @media(max-width:560px){.help-overlay{padding:8px}.help-dialog{padding:16px;border-radius:18px;max-height:92vh}.help-head h2{font-size:20px}}
-</style><script src="sounds/instrumente.js"></script><script src="sounds/samples-and-export.js"></script>
+
+.own-sound-export-list{display:grid;gap:7px;margin-top:10px}.own-sound-export-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#ffffffb8;border:1px solid #dce8f4;border-radius:12px}.own-sound-export-row span{font-weight:700}.own-sound-export-row button{padding:7px 10px;font-size:13px}.own-import-overlay[hidden]{display:none}.own-import-overlay{position:fixed;inset:0;z-index:10000;background:#15233c99;display:flex;align-items:center;justify-content:center;padding:16px}.own-import-dialog{width:min(460px,100%);max-height:85vh;overflow:auto;background:#fffaf2;border-radius:22px;padding:20px;box-shadow:0 15px 50px #10213c55}.own-import-dialog h3{margin:0 0 8px}.own-import-dialog p{margin:0 0 12px}.own-import-options{display:grid;gap:8px;margin:12px 0}.own-import-option{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#fff;border-radius:12px}.own-import-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}.own-import-actions button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;background:#e8eef5}.own-import-actions .primary{background:#36a9f5;color:#fff}
+</style><script src="sounds/instrumente.js"></script><script src="sounds/samples-and-export.js"></script><script src="libs/lame.min.js"></script>
 </head>
 <body><main class="app">
 <header><div><h1>♫ OpenKidsStudio</h1><div class="subtitle">Drück eine Taste und mach deine eigene Musik!</div></div><div class="topright"><button class="round" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen" aria-expanded="false">⚙</button><button class="round" id="helpBtn" title="Hilfe" aria-label="Hilfe" aria-haspopup="dialog">?</button></div></header>
@@ -180,6 +182,7 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
    <p>Speichere Deine Mikrofon-Aufnahmen als Sicherungsdatei oder spiele sie später wieder ein. Deine vorhandenen Klänge bleiben beim Import erhalten; gleich belegte Tasten werden nur nach Bestätigung ersetzt.</p>
    <button class="control" id="exportOwnSounds">⬇ Eigene Klänge exportieren</button>
    <button class="control" id="importOwnSounds">⬆ Sicherungsdatei importieren</button>
+   <div id="ownSoundsExportList" class="own-sound-export-list" aria-live="polite"></div>
    <input id="ownSoundsFile" type="file" accept=".json,application/json" hidden>
    <small id="ownSoundsStatus" aria-live="polite">Die Sicherung enthält Deine sieben eigenen Tastenklänge und ihre Namen.</small>
   </div>
@@ -255,6 +258,7 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
 <div id="tracks"></div><div class="editbar"><button class="mini" id="up">↑ Ton höher</button><button class="mini" id="down">↓ Ton tiefer</button><button class="mini" id="delete">🗑 Löschen</button><button class="mini" id="clear">Alles löschen</button><span class="status">🔇 Stumm · 🎧 Solo · Einen Ton anklicken, um ihn auszuwählen.</span></div></div></section>
 <div class="footer">OpenKidsStudio – Musik für große Ideen ✨ · Schlagzeug-Samples: Pearl Master Studio (CC BY 3.0)</div>
 </main>
+<div id="ownImportOverlay" class="own-import-overlay" hidden><div class="own-import-dialog" role="dialog" aria-modal="true" aria-labelledby="ownImportTitle"><h3 id="ownImportTitle">Klänge auswählen</h3><p id="ownImportDescription">Wähle aus, welche Klänge Du übernehmen möchtest.</p><div id="ownImportOptions" class="own-import-options"></div><div class="own-import-actions"><button type="button" id="ownImportCancel">Abbrechen</button><button type="button" class="primary" id="ownImportConfirm">Auswahl importieren</button></div></div></div>
 <script>
 const colorPalettes={
  classic:['#36a9f5','#8bdc24','#ffd12e','#ff8736','#b66be9','#e34c91','#219b83'],
@@ -360,9 +364,9 @@ function unlockAudio(event){
 document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
 document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 const ownDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('meine-musik-eigene-klaenge',1);req.onupgradeneeded=()=>req.result.createObjectStore('sounds',{keyPath:'index'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-async function saveOwnSound(index,blob,label){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').put({index,blob,label:label.trim()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});ownSounds.set(index,{blob,label:label.trim(),buffer:null,url:null});}
-async function deleteOwnSound(index){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').delete(index);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const old=ownSounds.get(index);if(old?.url)URL.revokeObjectURL(old.url);ownSounds.delete(index);}
-async function loadOwnSounds(){try{const db=await ownDbPromise;const items=await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readonly'),r=tx.objectStore('sounds').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});items.forEach(x=>ownSounds.set(x.index,{blob:x.blob,label:x.label||'',buffer:null,url:null}));refreshPads()}catch(e){console.warn('Eigene Klänge konnten nicht geladen werden',e)}}
+async function saveOwnSound(index,blob,label){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').put({index,blob,label:label.trim()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});ownSounds.set(index,{blob,label:label.trim(),buffer:null,url:null});renderOwnSoundExports();}
+async function deleteOwnSound(index){const db=await ownDbPromise;await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').delete(index);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});const old=ownSounds.get(index);if(old?.url)URL.revokeObjectURL(old.url);ownSounds.delete(index);renderOwnSoundExports();}
+async function loadOwnSounds(){try{const db=await ownDbPromise;const items=await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readonly'),r=tx.objectStore('sounds').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});items.forEach(x=>ownSounds.set(x.index,{blob:x.blob,label:x.label||'',buffer:null,url:null}));refreshPads();renderOwnSoundExports()}catch(e){console.warn('Eigene Klänge konnten nicht geladen werden',e)}}
 // Sicherung der eigenen Mikrofonklänge. Die bestehende IndexedDB bleibt unverändert bestehen.
 function bytesToBase64(bytes){let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
 function base64ToBytes(value){const binary=atob(value);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
@@ -380,28 +384,68 @@ async function exportOwnSounds(){
   status.textContent=`Sicherung erstellt: ${sounds.length} eigene Klänge.`;
  }catch(err){console.error('Export eigener Klänge fehlgeschlagen',err);status.textContent='Die Sicherungsdatei konnte leider nicht erstellt werden.'}
 }
+let pendingOwnImport=[];
+function openOwnImportChooser(items){
+ pendingOwnImport=items;
+ const root=$('ownImportOptions');root.innerHTML='';
+ items.forEach(item=>{
+  const label=document.createElement('label');label.className='own-import-option';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.value=String(item.index);
+  const text=document.createElement('span');text.textContent=`Taste ${item.index+1} · ${item.label||('Klang '+(item.index+1))}${ownSounds.has(item.index)?' · bereits belegt':''}`;
+  label.append(cb,text);root.appendChild(label);
+ });
+ $('ownImportOverlay').hidden=false;
+}
+function closeOwnImportChooser(){ $('ownImportOverlay').hidden=true;pendingOwnImport=[]; }
 async function importOwnSounds(file){
  const status=$('ownSoundsStatus');
  try{
-  if(!file) return;
+  if(!file)return;
   if(file.size>30*1024*1024)throw new Error('Die Sicherungsdatei ist größer als 30 MB.');
   const backup=JSON.parse(await file.text());
   if(backup?.format!=='OpenKidsStudio-own-sounds'||backup.version!==1||!Array.isArray(backup.sounds))throw new Error('Das ist keine gültige OpenKidsStudio-Sicherungsdatei.');
-  const valid=backup.sounds.filter(x=>Number.isInteger(x.index)&&x.index>=0&&x.index<7&&typeof x.data==='string');
+  const seen=new Set();const valid=backup.sounds.filter(x=>{if(!Number.isInteger(x.index)||x.index<0||x.index>=7||typeof x.data!=='string'||seen.has(x.index))return false;seen.add(x.index);return true});
   if(!valid.length)throw new Error('Die Sicherungsdatei enthält keine gültigen Klänge.');
-  const collisions=valid.filter(x=>ownSounds.has(x.index));
-  const replace=collisions.length&&confirm(`${collisions.length} Taste(n) enthalten bereits eigene Klänge. Sollen diese durch die Sicherung ersetzt werden?
-
-Ohne Bestätigung werden vorhandene Klänge behalten.`);
-  const toImport=valid.filter(x=>replace||!ownSounds.has(x.index));
-  if(!toImport.length){status.textContent='Import übersprungen. Deine vorhandenen Klänge wurden nicht verändert.';return}
-  const records=toImport.map(x=>({index:x.index,label:String(x.label||'').slice(0,80),blob:new Blob([base64ToBytes(x.data)],{type:x.type||'audio/webm'})}));
+  const parsed=valid.map(x=>({index:x.index,label:String(x.label||'').slice(0,80),type:x.type||'audio/webm',data:x.data}));
+  openOwnImportChooser(parsed);
+ }catch(err){console.error('Import eigener Klänge fehlgeschlagen',err);status.textContent=err.message||'Die Sicherungsdatei konnte nicht importiert werden.'}
+}
+async function confirmOwnImport(){
+ const status=$('ownSoundsStatus');
+ try{
+  const selected=[...$('ownImportOptions').querySelectorAll('input:checked')].map(cb=>Number(cb.value));
+  const chosen=pendingOwnImport.filter(x=>selected.includes(x.index));
+  if(!chosen.length){closeOwnImportChooser();status.textContent='Keine Klänge ausgewählt. Es wurde nichts verändert.';return}
+  const collisions=chosen.filter(x=>ownSounds.has(x.index));
+  let replace=false;
+  if(collisions.length){replace=confirm(`${collisions.length} ausgewählte Taste(n) enthalten bereits eigene Klänge. Sollen nur diese vorhandenen Klänge ersetzt werden?\n\nBei „Abbrechen“ bleiben die vorhandenen Klänge erhalten; die übrigen ausgewählten Klänge werden trotzdem importiert.`)}
+  const toImport=chosen.filter(x=>replace||!ownSounds.has(x.index));
+  if(!toImport.length){closeOwnImportChooser();status.textContent='Import übersprungen. Deine vorhandenen Klänge wurden nicht verändert.';return}
+  const records=toImport.map(item=>({index:item.index,label:item.label,blob:new Blob([base64ToBytes(item.data)],{type:item.type})}));
   const db=await ownDbPromise;
   await new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite'),store=tx.objectStore('sounds');records.forEach(item=>store.put(item));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Import abgebrochen'))});
   records.forEach(item=>{const old=ownSounds.get(item.index);if(old?.url)URL.revokeObjectURL(old.url);ownSounds.set(item.index,{blob:item.blob,label:item.label,buffer:null,url:null})});
-  refreshPads();if(current==='Stimme')setOwnMode(ownMode);
+  closeOwnImportChooser();refreshPads();renderOwnSoundExports();if(current==='Stimme')setOwnMode(ownMode);
   status.textContent=`Import abgeschlossen: ${records.length} Klang/Klänge übernommen.`;
- }catch(err){console.error('Import eigener Klänge fehlgeschlagen',err);status.textContent=err.message||'Die Sicherungsdatei konnte nicht importiert werden.'}
+ }catch(err){console.error('Import eigener Klänge fehlgeschlagen',err);status.textContent=err.message||'Die Sicherungsdatei konnte nicht importiert werden.';closeOwnImportChooser()}
+}
+function safeOwnFilename(value){return String(value||'Eigener Klang').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-').slice(0,60)||'Eigener-Klang'}
+function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+async function exportOneOwnSound(index){
+ const status=$('ownSoundsStatus'),item=ownSounds.get(index);if(!item)return;
+ try{
+  if(!window.lamejs?.Mp3Encoder)throw new Error('Der lokale MP3-Encoder fehlt. Bitte libs/lame.min.js mit hochladen.');
+  status.textContent=`MP3 wird erstellt: ${item.label||('Taste '+(index+1))} …`;
+  const buffer=await ownBuffer(index),mp3=audioBufferToMp3(buffer);
+  downloadBlob(mp3,safeOwnFilename(item.label||('Klang-Taste-'+(index+1)))+'.mp3');
+  status.textContent=`MP3 exportiert: ${item.label||('Taste '+(index+1))}.`;
+ }catch(err){console.error('Einzel-Export fehlgeschlagen',err);status.textContent=err.message||'MP3-Export fehlgeschlagen.'}
+}
+function renderOwnSoundExports(){
+ const root=$('ownSoundsExportList');if(!root)return;root.innerHTML='';
+ const entries=[...ownSounds.entries()].sort((a,b)=>a[0]-b[0]);
+ if(!entries.length){const small=document.createElement('small');small.textContent='Noch keine eigenen Klänge zum Exportieren.';root.appendChild(small);return}
+ entries.forEach(([index,item])=>{const row=document.createElement('div');row.className='own-sound-export-row';const name=document.createElement('span');name.textContent=`Taste ${index+1} · ${item.label||('Klang '+(index+1))}`;const button=document.createElement('button');button.type='button';button.className='control';button.textContent='⬇ MP3';button.addEventListener('click',()=>exportOneOwnSound(index));row.append(name,button);root.appendChild(row)});
 }
 async function ownBuffer(index){const item=ownSounds.get(index);if(!item)return null;if(!item.buffer)item.buffer=await audio().decodeAudioData(await item.blob.arrayBuffer());return item.buffer}
 async function playOwnSound(index,duration){const item=ownSounds.get(index);if(!item){fallback(index,duration,'Stimme');return}try{const c=audio(),buffer=await ownBuffer(index),src=c.createBufferSource(),gain=c.createGain();src.buffer=buffer;gain.gain.value=1;src.connect(gain);gain.connect(master);src.start();}catch(e){console.warn('Eigener Klang konnte nicht abgespielt werden',e)}}
@@ -708,7 +752,7 @@ $('up').addEventListener('click',()=>alter(1));$('down').addEventListener('click
 $('micCollapse').addEventListener('click',()=>{const body=$('micBody'),collapsed=!body.hidden;body.hidden=collapsed;$('micCollapse').textContent=collapsed?'Ausklappen　⌄':'Einklappen　⌃';$('micCollapse').setAttribute('aria-expanded',String(!collapsed));});
 $('playMode').addEventListener('click',()=>{setOwnMode('play');$('micState').textContent='Spiele Deine gespeicherten Klänge über die sieben farbigen Tasten.'});
 $('editMode').addEventListener('click',()=>{setOwnMode('edit');$('micState').textContent='Wähle oben eine Taste aus, die Du bespielen möchtest.'});
-$('exportOwnSounds').addEventListener('click',exportOwnSounds);$('importOwnSounds').addEventListener('click',()=>$('ownSoundsFile').click());$('ownSoundsFile').addEventListener('change',async e=>{await importOwnSounds(e.target.files?.[0]);e.target.value=''});
+$('exportOwnSounds').addEventListener('click',exportOwnSounds);$('importOwnSounds').addEventListener('click',()=>$('ownSoundsFile').click());$('ownSoundsFile').addEventListener('change',async e=>{await importOwnSounds(e.target.files?.[0]);e.target.value=''});$('ownImportCancel').addEventListener('click',closeOwnImportChooser);$('ownImportConfirm').addEventListener('click',confirmOwnImport);
 $('micRecord').addEventListener('click',beginMicRecording);$('micStop').addEventListener('click',endMicRecording);$('micPreview').addEventListener('click',previewPending);$('micSave').addEventListener('click',acceptPending);$('micAgain').addEventListener('click',()=>{pendingBlob=null;if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null}$('micState').textContent='Bereit für eine neue Aufnahme.';updateMicControls()});$('micLabel').addEventListener('change',async()=>{if(ownSounds.has(selectedOwnPad)){const item=ownSounds.get(selectedOwnPad);await saveOwnSound(selectedOwnPad,item.blob,$('micLabel').value);refreshPads();updateMicControls()}});$('micDelete').addEventListener('click',async()=>{if(selectedOwnPad!==null){await deleteOwnSound(selectedOwnPad);refreshPads();$('micState').textContent='Klang gelöscht.';updateMicControls()}});
 const instrumentObserver=()=>{$('micPanel').classList.toggle('visible',current==='Stimme');if(current==='Stimme'){setOwnMode(ownMode);$('micState').textContent=ownMode==='edit'?'Wähle eine Taste aus.':'Spiele Deine eigenen Klänge.'}};document.querySelectorAll('.instrument').forEach(b=>b.addEventListener('click',instrumentObserver));
 refreshPads();loadOwnSounds().then(()=>{setOwnMode('play');});
@@ -717,7 +761,7 @@ refreshPads();loadOwnSounds().then(()=>{setOwnMode('play');});
 const translations={
 'Drück eine Taste und mach deine eigene Musik!':'Appuie sur une touche et crée ta propre musique !','🌍 Sprache':'🌍 Langue','Sprache':'Langue',
 'Einstellungen':'Paramètres','Schließen ✕':'Fermer ✕','Song exportieren':'Exporter la musique','Speichere deine Musik auf diesem Gerät.':'Enregistre ta musique sur cet appareil.',
-'🎤 Eigene Klänge sichern':'🎤 Sauvegarder mes sons','Speichere Deine Mikrofon-Aufnahmen als Sicherungsdatei oder spiele sie später wieder ein. Deine vorhandenen Klänge bleiben beim Import erhalten; gleich belegte Tasten werden nur nach Bestätigung ersetzt.':'Sauvegarde tes enregistrements du microphone ou réimporte-les plus tard. Les sons déjà présents sont conservés ; les touches déjà utilisées ne sont remplacées qu’après confirmation.','⬇ Eigene Klänge exportieren':'⬇ Exporter mes sons','⬆ Sicherungsdatei importieren':'⬆ Importer une sauvegarde','Die Sicherung enthält Deine sieben eigenen Tastenklänge und ihre Namen.':'La sauvegarde contient tes sept sons personnels et leurs noms.','Es sind noch keine eigenen Klänge gespeichert.':'Aucun son personnel n’est encore enregistré.','Sicherung erstellt:':'Sauvegarde créée :','eigene Klänge.':'sons personnels.','Die Sicherungsdatei konnte leider nicht erstellt werden.':'Impossible de créer la sauvegarde.','Das ist keine gültige OpenKidsStudio-Sicherungsdatei.':'Ce fichier de sauvegarde OpenKidsStudio n’est pas valide.','Die Sicherungsdatei enthält keine gültigen Klänge.':'La sauvegarde ne contient aucun son valide.','Import übersprungen. Deine vorhandenen Klänge wurden nicht verändert.':'Import ignoré. Tes sons existants n’ont pas été modifiés.','Import abgeschlossen:':'Import terminé :','Klang/Klänge übernommen.':'son(s) importé(s).','Die Sicherungsdatei konnte nicht importiert werden.':'Impossible d’importer la sauvegarde.','Die Sicherungsdatei ist größer als 30 MB.':'Le fichier de sauvegarde dépasse 30 Mo.','Dateiformat':'Format du fichier','MP3 – klein & kompatibel':'MP3 – léger et compatible','WAV – unkomprimiert':'WAV – non compressé','⬇ Song exportieren':'⬇ Exporter la musique',
+'🎤 Eigene Klänge sichern':'🎤 Sauvegarder mes sons','Klänge auswählen':'Choisir les sons','Wähle aus, welche Klänge Du übernehmen möchtest.':'Choisis les sons que tu souhaites importer.','Abbrechen':'Annuler','Auswahl importieren':'Importer la sélection','⬇ MP3':'⬇ MP3','Noch keine eigenen Klänge zum Exportieren.':'Aucun son personnel à exporter pour le moment.','Keine Klänge ausgewählt. Es wurde nichts verändert.':'Aucun son sélectionné. Rien n’a été modifié.','Speichere Deine Mikrofon-Aufnahmen als Sicherungsdatei oder spiele sie später wieder ein. Deine vorhandenen Klänge bleiben beim Import erhalten; gleich belegte Tasten werden nur nach Bestätigung ersetzt.':'Sauvegarde tes enregistrements du microphone ou réimporte-les plus tard. Les sons déjà présents sont conservés ; les touches déjà utilisées ne sont remplacées qu’après confirmation.','⬇ Eigene Klänge exportieren':'⬇ Exporter mes sons','⬆ Sicherungsdatei importieren':'⬆ Importer une sauvegarde','Die Sicherung enthält Deine sieben eigenen Tastenklänge und ihre Namen.':'La sauvegarde contient tes sept sons personnels et leurs noms.','Es sind noch keine eigenen Klänge gespeichert.':'Aucun son personnel n’est encore enregistré.','Sicherung erstellt:':'Sauvegarde créée :','eigene Klänge.':'sons personnels.','Die Sicherungsdatei konnte leider nicht erstellt werden.':'Impossible de créer la sauvegarde.','Das ist keine gültige OpenKidsStudio-Sicherungsdatei.':'Ce fichier de sauvegarde OpenKidsStudio n’est pas valide.','Die Sicherungsdatei enthält keine gültigen Klänge.':'La sauvegarde ne contient aucun son valide.','Import übersprungen. Deine vorhandenen Klänge wurden nicht verändert.':'Import ignoré. Tes sons existants n’ont pas été modifiés.','Import abgeschlossen:':'Import terminé :','Klang/Klänge übernommen.':'son(s) importé(s).','Die Sicherungsdatei konnte nicht importiert werden.':'Impossible d’importer la sauvegarde.','Die Sicherungsdatei ist größer als 30 MB.':'Le fichier de sauvegarde dépasse 30 Mo.','Dateiformat':'Format du fichier','MP3 – klein & kompatibel':'MP3 – léger et compatible','WAV – unkomprimiert':'WAV – non compressé','⬇ Song exportieren':'⬇ Exporter la musique',
 'Aussehen':'Apparence','Tastenfarben':'Couleurs des touches','Bunt (Original)':'Coloré (original)','Pastell':'Pastel','Kräftig':'Vives','Darstellung':'Affichage','Tag-Modus':'Mode jour','Nacht-Modus':'Mode nuit',
 'Instrumente':'Instruments','Wähle aus, welche Instrumente oben angezeigt werden.':'Choisis les instruments affichés en haut.',
 'Sägezahn – kräftig':'Dent de scie – puissant','Rechteck – Retro':'Carré – rétro','Calliope – verspielt':'Calliope – ludique','Charang – rockig':'Charang – rock','Warm Pad – weich':'Nappe chaude – douce','Poly-Synth – breit':'Poly-synthé – ample','Sci-Fi – futuristisch':'Sci-fi – futuriste',

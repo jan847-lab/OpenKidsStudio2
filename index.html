@@ -169,32 +169,6 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
     <select id="languageSelect" aria-label="Sprache"><option value="fr" selected>Français</option><option value="de">Deutsch</option></select>
    </label>
   </div>
-  <div class="setting-card">
-   <strong>🎵 Song exportieren</strong>
-   <p>Speichere deine Musik auf diesem Gerät.</p>
-   <label class="setting-line" for="exportFormat">Dateiformat
-    <select id="exportFormat" aria-label="Exportformat"><option value="mp3" selected>MP3 – klein & kompatibel</option><option value="wav">WAV – unkomprimiert</option></select>
-   </label>
-   <button class="control export-button" id="export">⬇ Song exportieren</button>
-  </div>
-  <div class="setting-card">
-   <strong>🎤 Eigene Klänge sichern</strong>
-   <p>Speichere Deine Mikrofon-Aufnahmen als Sicherungsdatei oder spiele sie später wieder ein. Deine vorhandenen Klänge bleiben beim Import erhalten; gleich belegte Tasten werden nur nach Bestätigung ersetzt.</p>
-   <button class="control" id="exportOwnSounds">⬇ Eigene Klänge exportieren</button>
-   <button class="control" id="importOwnSounds">⬆ Sicherungsdatei importieren</button>
-   <div id="ownSoundsExportList" class="own-sound-export-list" aria-live="polite"></div>
-   <input id="ownSoundsFile" type="file" accept=".json,application/json" hidden>
-   <small id="ownSoundsStatus" aria-live="polite">Die Sicherung enthält Deine sieben eigenen Tastenklänge und ihre Namen.</small>
-  </div>
-  <div class="setting-card">
-   <strong>🎨 Aussehen</strong>
-   <label class="setting-line" for="colorTheme">Tastenfarben
-    <select id="colorTheme"><option value="classic">Bunt (Original)</option><option value="pastel">Pastell</option><option value="bold">Kräftig</option></select>
-   </label>
-   <label class="setting-line" for="lightMode">Darstellung
-    <select id="lightMode"><option value="light">Tag-Modus</option><option value="dark">Nacht-Modus</option></select>
-   </label>
-  </div>
   <div class="setting-card instruments-setting">
    <strong>🎹 Instrumente</strong>
    <p>Wähle aus, welche Instrumente oben angezeigt werden.</p>
@@ -220,6 +194,33 @@ body.dark .help-dialog{background:#26364c;color:#edf3ff;border-color:#53657c}bod
     <a href="https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga" target="_blank" rel="noopener">Frosch – MichaeltheFox8621 (CC BY-SA 4.0)</a> ·
     <a href="https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg" target="_blank" rel="noopener">Löwe – Info-farmer (gemeinfrei)</a>.
    </small>
+  </div>
+
+  <div class="setting-card">
+   <strong>🎵 Song exportieren</strong>
+   <p>Speichere deine Musik auf diesem Gerät.</p>
+   <label class="setting-line" for="exportFormat">Dateiformat
+    <select id="exportFormat" aria-label="Exportformat"><option value="mp3" selected>MP3 – klein & kompatibel</option><option value="wav">WAV – unkomprimiert</option></select>
+   </label>
+   <button class="control export-button" id="export">⬇ Song exportieren</button>
+  </div>
+  <div class="setting-card">
+   <strong>🎤 Eigene Klänge sichern</strong>
+   <p>Speichere Deine Mikrofon-Aufnahmen als Sicherungsdatei oder spiele sie später wieder ein. Deine vorhandenen Klänge bleiben beim Import erhalten; gleich belegte Tasten werden nur nach Bestätigung ersetzt.</p>
+   <button class="control" id="exportOwnSounds">⬇ Eigene Klänge exportieren</button>
+   <button class="control" id="importOwnSounds">⬆ Sicherungsdatei importieren</button>
+   <div id="ownSoundsExportList" class="own-sound-export-list" aria-live="polite"></div>
+   <input id="ownSoundsFile" type="file" accept=".json,application/json" hidden>
+   <small id="ownSoundsStatus" aria-live="polite">Die Sicherung enthält Deine sieben eigenen Tastenklänge und ihre Namen.</small>
+  </div>
+  <div class="setting-card">
+   <strong>🎨 Aussehen</strong>
+   <label class="setting-line" for="colorTheme">Tastenfarben
+    <select id="colorTheme"><option value="classic">Bunt (Original)</option><option value="pastel">Pastell</option><option value="bold">Kräftig</option></select>
+   </label>
+   <label class="setting-line" for="lightMode">Darstellung
+    <select id="lightMode"><option value="light">Tag-Modus</option><option value="dark">Nacht-Modus</option></select>
+   </label>
   </div>
  </div>
 </section>
